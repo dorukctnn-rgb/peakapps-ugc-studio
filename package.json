@@ -1,0 +1,19 @@
+{
+  "name": "peakapps-ugc-studio",
+  "private": true,
+  "description": "Talking-character vertical videos for Peak Apps, rendered on GitHub Actions",
+  "scripts": {
+    "render": "remotion render remotion/index.ts Talk"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.538",
+    "@remotion/google-fonts": "4.0.538",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.538"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.31",
+    "typescript": "5.9.3"
+  }
+}

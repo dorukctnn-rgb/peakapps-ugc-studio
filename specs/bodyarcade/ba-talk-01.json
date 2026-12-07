@@ -1,0 +1,35 @@
+{
+  "id": "ba-talk-01",
+  "app": "bodyarcade",
+  "title": "The skeleton your camera sees",
+  "voice": "af_heart",
+  "speed": 1.06,
+  "brand": {
+    "accent": "#D7FF1F",
+    "bg": "#050505",
+    "logo": "assets/bodyarcade/logo-dark.svg",
+    "cta": "PLAY FREE",
+    "url": "BodyArcade.com"
+  },
+  "mascot": {"kind": "skeleton", "color": "#D7FF1F"},
+  "footage": {
+    "woman": {"url": "https://www.pexels.com/download/video/6868320/", "in": 2.4, "out": 12.48, "note": "Pexels 6868320, olia danilevich, Pexels License"},
+    "pair": {"file": "assets/bodyarcade/pair-ba.mp4", "note": "real Squat Flap round on bodyarcade.com with the woman clip as the camera; game and person on one clock (median flap delay 163 ms)"},
+    "game": {"file": "assets/bodyarcade/game-run-ba.mp4"}
+  },
+  "lines": [
+    {"text": "Hi! I'm the skeleton your camera sees.", "gesture": "wave", "hot": ["skeleton", "camera"]},
+    {"text": "When you squat, I squat.", "gesture": "squat", "bg": "woman", "hot": ["squat"]},
+    {"text": "Stand back up, and this bird flaps.", "gesture": "point", "card": "pair", "hot": ["bird", "flaps"]},
+    {"text": "No controller. No download. No account.", "gesture": "shrug", "card": "pair", "hot": ["controller", "download", "account"]},
+    {"text": "Just your camera, right in your browser.", "gesture": "point", "card": "game", "hot": ["camera", "browser"]},
+    {"text": "Eight games are free. Come make me sweat!", "gesture": "cheer", "hot": ["free", "sweat"]}
+  ],
+  "end": {"seconds": 2.6, "gesture": "cheer"},
+  "claims": {
+    "8 free games": "bodyarcade.com home: 11 games, 8 free",
+    "no download / no account": "bodyarcade.com home",
+    "in your browser": "bodyarcade.com meta: play 11 short fitness games in your browser",
+    "skeleton": "the game's self view draws the player's skeleton"
+  }
+}

@@ -1,0 +1,72 @@
+# Renders every spec in specs/ that has no release yet, and publishes each video as a GitHub release (mp4 + frame sheet),
+# so it can be watched from a phone. Runs when specs change, by hand, and once a day; needs nothing from a desktop.
+name: render
+on:
+  push:
+    paths: ['specs/**', 'remotion/**', 'tools/**', 'assets/**']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'one spec id to (re)render, e.g. ba-talk-01 (empty: every spec without a release)'
+        default: ''
+  schedule:
+    - cron: '20 4 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: which specs
+        id: todo
+        run: |
+          todo=""
+          for f in specs/*/*.json; do
+            id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$f")
+            if [ -n "${{ inputs.only }}" ]; then [ "$id" = "${{ inputs.only }}" ] && todo="$todo $f"; continue; fi
+            gh release view "$id" >/dev/null 2>&1 || todo="$todo $f"
+          done
+          echo "specs:$todo"
+          echo "list=$todo" >> "$GITHUB_OUTPUT"
+      - if: steps.todo.outputs.list != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: steps.todo.outputs.list != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - if: steps.todo.outputs.list != ''
+        name: tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          curl -sSL -o rb.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.13.0/Rhubarb-Lip-Sync-1.13.0-Linux.zip
+          unzip -q rb.zip -d rb && echo "RHUBARB=$(ls -d $PWD/rb/*/)rhubarb" >> "$GITHUB_ENV"
+          npm install --no-audit --no-fund
+          npx -y playwright@1.64.1 install-deps chromium
+          npx remotion browser ensure
+      - if: steps.todo.outputs.list != ''
+        name: render
+        run: |
+          mkdir -p out
+          for f in ${{ steps.todo.outputs.list }}; do
+            id=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$f")
+            title=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('title',''))" "$f")
+            python tools/build.py "$f"
+            npx remotion render remotion/index.ts Talk "out/$id.mp4" --props="public/build/$id/props.json" --crf 18
+            ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration -of compact "out/$id.mp4" | tee "out/$id-probe.txt"
+            ffmpeg -hide_banner -i "out/$id.mp4" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):" | tee -a "out/$id-probe.txt"
+            ffmpeg -loglevel error -y -i "out/$id.mp4" -vf "fps=1,scale=240:-1,tile=6x3" -frames:v 1 "out/$id-sheet.jpg"
+            gh release delete "$id" -y --cleanup-tag >/dev/null 2>&1 || true
+            gh release create "$id" "out/$id.mp4" "out/$id-sheet.jpg" --title "$id: $title" --notes-file "out/$id-probe.txt"
+            echo "VIDEO https://github.com/${{ github.repository }}/releases/download/$id/$id.mp4"
+          done
