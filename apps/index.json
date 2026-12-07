@@ -1,0 +1,72 @@
+[
+ {
+  "slug": "corpora",
+  "name": "Corpora",
+  "id": 6831326985,
+  "shots": 6,
+  "accent": "#D83F26"
+ },
+ {
+  "slug": "leano",
+  "name": "Leano",
+  "id": 6761293700,
+  "shots": 6,
+  "accent": "#19E5B2"
+ },
+ {
+  "slug": "benchwise",
+  "name": "Benchwise",
+  "id": 6819391412,
+  "shots": 6,
+  "accent": "#1F9FDF"
+ },
+ {
+  "slug": "tinyroute",
+  "name": "TinyRoute",
+  "id": 6758399281,
+  "shots": 6,
+  "accent": "#1FDFDF"
+ },
+ {
+  "slug": "rowbird",
+  "name": "Rowbird",
+  "id": 6839250577,
+  "shots": 6,
+  "accent": "#26D8D8"
+ },
+ {
+  "slug": "claymo",
+  "name": "Claymo",
+  "id": 6834752173,
+  "shots": 5,
+  "accent": "#F78044"
+ },
+ {
+  "slug": "owlday",
+  "name": "Owlday",
+  "id": 6829155730,
+  "shots": 6,
+  "accent": "#D826D8"
+ },
+ {
+  "slug": "halolo",
+  "name": "Halolo",
+  "id": 6842768414,
+  "shots": 6,
+  "accent": "#D86126"
+ },
+ {
+  "slug": "roadwake",
+  "name": "Roadwake",
+  "id": 6828494250,
+  "shots": 6,
+  "accent": "#D83F26"
+ },
+ {
+  "slug": "glidecue",
+  "name": "Glidecue",
+  "id": 6841440617,
+  "shots": 6,
+  "accent": "#FBB43C"
+ }
+]

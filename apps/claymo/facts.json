@@ -1,0 +1,21 @@
+{
+ "slug": "claymo",
+ "name": "Claymo",
+ "fullName": "Claymo: Stop Motion Animation",
+ "id": 6834752173,
+ "store": "App Store",
+ "url": "https://apps.apple.com/us/app/claymo-stop-motion-animation/id6834752173",
+ "genre": "Photo & Video",
+ "price": "Free",
+ "description": "Claymo is the stop motion camera that shows you where your animation jumps. After three frames the smoothness line measures how far the picture moves from one frame to the next and marks the step that is much bigger than the rest in red, so you see the jumpy frame before anyone else does.\n\nFix it in one tap: \"Shoot a frame in between\" opens the camera at exactly that spot. The halfway guide lays the next frame over the live picture next to the onion skin, and after the shot it tells you whether the new frame sits right in the middle of the move or still needs a nudge.\n\nThe light check watches for flicker. If a cloud, a lamp or the phone's auto exposure changes the light between two frames, Claymo marks it on the line and warns you in the camera, with Lock light one tap away.\n\nThe camera takes the frame for you. Stand your iPhone on a stand, reach in, move your clay figure, brick puppet or paper cut-out, and pull your hand back. The moment your hand has left the picture and the scene is still, the frame is taken. The cells that moved light up on the preview and the ring around the shutter fills while the scene holds still. If your arm is still resting in view, Claymo tells you instead of taking a bad frame.\n\nOnion skin shows the last one to three frames, the grid helps you line things up, and Lock light keeps exposure, focus and colour steady.\n\nEdit frame by frame: delete, duplicate, hold a frame longer or move it. Play at 4 to 24 frames per second, once, on a loop or back and forth. Export an MP4 video or a GIF in wide, square or tall format, then save it to Photos or share it.\n\nAdd sound: pin a pop, a boing, a whoosh or a rocket to any frame, lay a music loop under the film, and put a title card before it and an end card after it. Every sound was made by us for Claymo.\n\nThe example film Clay Rocket is ready on first launch, so you can try every tool before you shoot.\n\nFree: smoothness line, light check, halfway guide, auto shutter, onion skin, every sound effect, title and end cards, up to 150 frames per film, Full HD video and GIF with a small Claymo mark.\nClaymo Pro: unlimited frames, 4K video, no mark, interval shooting every 2, 5 or 10 seconds, every music track. Yearly (24.99 USD with a 1-week free trial), monthly (3.99 USD) or once for life (39.99 USD); prices vary by country and are shown in the app before you buy.\n\nYour frames and films stay on your iPhone. No account, no upload, no ads.\n\nPayment is charged to your Apple ID. Subscriptions renew automatically for the same period and price unless cancelled at least 24 hours before the end of the current period. You can manage or cancel them in your App Store account settings.\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy Policy: https://claymo.peakappsstudio.com/privacy/",
+ "shots": [
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+  "s5"
+ ],
+ "accent": "#F78044",
+ "rating": 0,
+ "ratings": 0
+}

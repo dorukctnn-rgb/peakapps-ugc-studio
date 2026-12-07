@@ -1,0 +1,22 @@
+{
+ "slug": "halolo",
+ "name": "Halolo",
+ "fullName": "Halolo: LED Strip Controller",
+ "id": 6842768414,
+ "store": "App Store",
+ "url": "https://apps.apple.com/us/app/halolo-led-strip-controller/id6842768414",
+ "genre": "Utilities",
+ "price": "Free",
+ "description": "Halolo finds the command set your Bluetooth LED strip speaks and turns it on. It sends one test color and asks whether the strip changed. If it did not, Halolo tries the next command set on the same screen, so a strip that other apps never recognised still gets a fair try.\n\nOnce connected, the main screen is your strip: its live color glows in the middle, with its name, command set and connection status above it. Slide along the tone strip, set brightness, pick warm or cool white, or run the strip's own effects at the speed you like. Save scenes and bring them back with one tap, or turn a photo into a five-color palette.\n\nMusic sync listens through the microphone and makes the strip pulse with the room. You set the sensitivity and the delay against a live level meter, so the light lands on the beat instead of a moment after it. Nothing is recorded or saved.\n\nNo strip yet? Demo mode runs virtual strips with the real command encoder and shows the exact bytes each tap would send.\n\nAlso in Halolo: strips from different controller families in one group, a sleep timer that fades out, daily on and off times, and a sunrise that brightens slowly (timers run while Halolo is open). Shortcuts can switch the selected strip with the links halolo://do/on, off and toggle. Your last strip reconnects when you open the app.\n\nHalolo works with Bluetooth LE strip controllers from three common families. It does not control Wi-Fi strips or smart-home bulbs.\n\nAlways included: finding and connecting a strip, on and off, color, brightness, white, effects, scenes, one strip and demo mode, plus a 30-second music preview every day. Halolo Pro adds unlimited music sync, more strips, groups and timers. Pro is a yearly subscription, with a trial period for new subscribers, or a one-time lifetime purchase. Prices are shown in the app before you buy.\n\nNo account, no ads, no tracking. Your strips and scenes stay on your iPhone.\n\nPayment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically for the same period and price unless it is cancelled at least 24 hours before the end of the current period. You can manage or cancel it in your App Store account settings. Any unused part of a trial period is lost when you buy a subscription.\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy Policy: https://halolo.peakappsstudio.com/privacy/",
+ "shots": [
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+  "s5",
+  "s6"
+ ],
+ "accent": "#D86126",
+ "rating": 0,
+ "ratings": 0
+}

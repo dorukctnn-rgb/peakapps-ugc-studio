@@ -1,0 +1,22 @@
+{
+ "slug": "roadwake",
+ "name": "Roadwake",
+ "fullName": "Roadwake: Dash Cam Recorder",
+ "id": 6828494250,
+ "store": "App Store",
+ "url": "https://apps.apple.com/us/app/roadwake-dash-cam-recorder/id6828494250",
+ "genre": "Navigation",
+ "price": "Free",
+ "description": "Roadwake turns your iPhone into a dash cam. Open it, allow the camera, and it records. No account, no sign-up, and recording never waits for a purchase.\n\nRoadwake records while it is open on screen. iPhone does not give apps the camera in the background, so mount the phone and keep Roadwake in front. With CarPlay, the map stays on the car screen while the phone records.\n\nThe road is recorded in one-minute pieces. When the loop is full, the oldest piece is overwritten, so the latest part of your drive is always there. If the camera stops responding, a watchdog restarts the recording within seconds. You choose how much space the loop may use, and Roadwake always leaves room for the phone.\n\nTap Save event or shake the phone, and the 20 seconds before and after are locked. A sound and a vibration confirm it, so there is no need to look at the screen. Saved events are never overwritten.\n\nOne tap builds an incident pack: a single video, a PDF accident report with a route map from Apple Maps, speed and g-force charts, and a SHA-256 fingerprint of every file, so anyone can check later that a video was not changed. Your first pack is free.\n\nThe heat gauge on the recording screen follows the iPhone's own thermal state. When the phone runs hot, Roadwake lowers the quality and goes back up once it has cooled down.\n\nThe speedometer screen shows your GPS speed in large digits and has a HUD view for the windshield. The trip list keeps each drive with its date, distance and time. It is a personal record of your drives, not a tax logbook.\n\nFree, with no time limit:\n• Loop recording in 720p and 1080p, up to 4 GB\n• Save event button and shake to save\n• Heat guard and dim screen\n• Play, delete, share and save clips to Photos\n• One complete incident pack\n• The speedometer with its HUD view, and the trip log\n• Start recording when the car connects, with an iOS Shortcut for CarPlay or Bluetooth\n\nRoadwake Pro is a one-time purchase:\n• Bump detection that saves an event on a hard jolt\n• Unlimited incident packs\n• A loop of up to 64 GB\n• 4K on iPhones that support it\n• Export the whole trip log as CSV and PDF\n\nThere is no subscription, and deleting clips is always free.\n\nRoadwake has no account and no ads. Videos, location and motion data stay on your iPhone until you share them. To improve the app, it counts a few steps, such as the first open, as anonymous daily totals; nothing in them points to you or your iPhone.\n\nSpeed and g-force are estimates from GPS and the motion sensor. Roadwake is not an emergency service and does not call for help. Dash cam rules differ by country; you decide what you keep and share.\n\nTerms of use: https://roadwake.peakappsstudio.com/terms/\nPrivacy: https://roadwake.peakappsstudio.com/privacy/",
+ "shots": [
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+  "s5",
+  "s6"
+ ],
+ "accent": "#D83F26",
+ "rating": 0,
+ "ratings": 0
+}
