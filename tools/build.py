@@ -35,6 +35,12 @@ def footage(spec: dict, out: str) -> dict:
     res = {}
     for name, f in spec.get("footage", {}).items():
         dst = os.path.join(out, f"{name}.mp4")
+        if f.get("image"):      # a store screenshot: a still clip the card can float
+            run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", os.path.join(ROOT, f["image"]), "-t", "14",
+                 "-vf", "scale=720:-2:flags=lanczos,fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "fast",
+                 "-tune", "stillimage", dst])
+            res[name] = {"src": f"build/{spec['id']}/{name}.mp4", "seconds": 14.0, "aspect": aspect_of(dst)}
+            continue
         src = f.get("file")
         if f.get("url"):
             cache = os.path.join(ROOT, ".cache")
@@ -55,8 +61,14 @@ def footage(spec: dict, out: str) -> dict:
         cmd += ["-i", src, "-an", "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", dst]
         run(cmd)
         secs = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", dst]).decode().strip())
-        res[name] = {"src": f"build/{spec['id']}/{name}.mp4", "seconds": secs}
+        res[name] = {"src": f"build/{spec['id']}/{name}.mp4", "seconds": secs, "aspect": aspect_of(dst)}
     return res
+
+
+def aspect_of(path: str) -> float:
+    w, h = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                                    "-of", "csv=p=0", path]).decode().strip().split(",")[:2]
+    return round(int(h) / int(w), 4)
 
 
 def speak(spec: dict, out: str) -> tuple[np.ndarray, list[dict], list[dict]]:
@@ -162,7 +174,7 @@ def segments(lines: list[dict], clips: dict, end_at: float) -> list[dict]:
                 segs.append(cur)
                 cur = None
             if name:
-                cur = {"kind": kind, "name": name, "src": clips[name]["src"], "from": ln["from"], "to": ln["to"]}
+                cur = {"kind": kind, "name": name, "src": clips[name]["src"], "aspect": clips[name]["aspect"], "from": ln["from"], "to": ln["to"]}
         if cur:
             segs.append(cur)
     segs.sort(key=lambda s: s["from"])

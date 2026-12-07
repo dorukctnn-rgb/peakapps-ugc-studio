@@ -3,3 +3,5 @@ public/build/
 out/
 .cache/
 __pycache__/
+apps/*/*.jpg
+apps/*/icon.png

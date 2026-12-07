@@ -113,7 +113,82 @@ const Mouth: React.FC<{shape: string; x: number; y: number}> = ({shape, x, y}) =
 
 export type GestureSpan = {from: number; gesture: Gesture};
 
-export const Mascot: React.FC<{color: string; spans: GestureSpan[]; mouth: {t: number; s: string}[]; look?: number}> = ({color, spans, mouth, look = 0}) => {
+const shade = (hex: string, k: number): string => {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c: number) => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k)));
+  return '#' + [f((n >> 16) & 255), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+};
+
+// Hats and props on the head of the app mascots (drawn in head coordinates: centre hx, hy, radius 94).
+const Accessory: React.FC<{kind?: string; hx: number; hy: number; color: string}> = ({kind, hx, hy, color}) => {
+  const dark = shade(color, -0.45);
+  const ink = '#101012';
+  switch (kind) {
+    case 'cap':
+      return (
+        <g>
+          <path d={`M${hx - 92} ${hy - 30} Q${hx} ${hy - 150} ${hx + 92} ${hy - 30} Z`} fill={dark} stroke={ink} strokeWidth={8} />
+          <path d={`M${hx + 40} ${hy - 40} Q${hx + 130} ${hy - 50} ${hx + 150} ${hy - 22} L${hx + 70} ${hy - 22} Z`} fill={dark} stroke={ink} strokeWidth={8} />
+        </g>
+      );
+    case 'headphones':
+      return (
+        <g>
+          <path d={`M${hx - 100} ${hy} Q${hx - 100} ${hy - 130} ${hx} ${hy - 132} Q${hx + 100} ${hy - 130} ${hx + 100} ${hy}`} fill="none" stroke={ink} strokeWidth={16} />
+          <rect x={hx - 122} y={hy - 30} width={40} height={74} rx={18} fill={dark} stroke={ink} strokeWidth={7} />
+          <rect x={hx + 82} y={hy - 30} width={40} height={74} rx={18} fill={dark} stroke={ink} strokeWidth={7} />
+        </g>
+      );
+    case 'glasses':
+      return (
+        <g fill="none" stroke={ink} strokeWidth={8}>
+          <rect x={hx - 66} y={hy - 44} width={58} height={50} rx={14} />
+          <rect x={hx + 8} y={hy - 44} width={58} height={50} rx={14} />
+          <path d={`M${hx - 8} ${hy - 22} L${hx + 8} ${hy - 22}`} />
+        </g>
+      );
+    case 'chef-hat':
+      return (
+        <g stroke={ink} strokeWidth={7} fill="#FFFFFF">
+          <rect x={hx - 62} y={hy - 118} width={124} height={42} rx={8} />
+          <circle cx={hx - 46} cy={hy - 150} r={40} />
+          <circle cx={hx + 46} cy={hy - 150} r={40} />
+          <circle cx={hx} cy={hy - 176} r={46} />
+        </g>
+      );
+    case 'owl-ears':
+      return (
+        <g fill={dark} stroke={ink} strokeWidth={7} strokeLinejoin="round">
+          <path d={`M${hx - 80} ${hy - 50} L${hx - 96} ${hy - 150} L${hx - 34} ${hy - 86} Z`} />
+          <path d={`M${hx + 80} ${hy - 50} L${hx + 96} ${hy - 150} L${hx + 34} ${hy - 86} Z`} />
+        </g>
+      );
+    case 'bow':
+      return (
+        <g fill="#FF5A8C" stroke={ink} strokeWidth={7} strokeLinejoin="round">
+          <path d={`M${hx + 40} ${hy - 86} L${hx + 4} ${hy - 124} L${hx + 6} ${hy - 62} Z`} />
+          <path d={`M${hx + 40} ${hy - 86} L${hx + 84} ${hy - 120} L${hx + 82} ${hy - 58} Z`} />
+          <circle cx={hx + 42} cy={hy - 88} r={12} />
+        </g>
+      );
+    case 'helmet':
+      return <path d={`M${hx - 100} ${hy - 6} Q${hx - 100} ${hy - 124} ${hx} ${hy - 128} Q${hx + 100} ${hy - 124} ${hx + 100} ${hy - 6} Z`} fill={dark} stroke={ink} strokeWidth={8} opacity={0.95} />;
+    case 'beanie':
+      return (
+        <g stroke={ink} strokeWidth={7}>
+          <path d={`M${hx - 90} ${hy - 44} Q${hx} ${hy - 170} ${hx + 90} ${hy - 44} Z`} fill={dark} />
+          <rect x={hx - 98} y={hy - 62} width={196} height={34} rx={14} fill={shade(color, -0.25)} />
+          <circle cx={hx} cy={hy - 140} r={20} fill="#FFFFFF" />
+        </g>
+      );
+    case 'crown':
+      return <path d={`M${hx - 70} ${hy - 76} L${hx - 70} ${hy - 136} L${hx - 34} ${hy - 104} L${hx} ${hy - 146} L${hx + 34} ${hy - 104} L${hx + 70} ${hy - 136} L${hx + 70} ${hy - 76} Z`} fill="#FFD54A" stroke={ink} strokeWidth={7} strokeLinejoin="round" />;
+    default:
+      return null;
+  }
+};
+
+export const Mascot: React.FC<{kind?: string; accessory?: string; color: string; spans: GestureSpan[]; mouth: {t: number; s: string}[]; look?: number}> = ({kind = 'skeleton', accessory, color, spans, mouth, look = 0}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -138,13 +213,22 @@ export const Mascot: React.FC<{color: string; spans: GestureSpan[]; mouth: {t: n
   const blinkPhase = (t + 0.7) % 3.3;
   const blink = blinkPhase < 0.12 ? interpolate(blinkPhase, [0, 0.06, 0.12], [1, 0.1, 1]) : 1;
   const tilt = (cur.gesture === 'point' ? 6 : 0) + Math.sin(t * 1.3) * 2;
-  const limb = (a: P, b: P, w = 24) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={w} strokeLinecap="round" />;
+  const buddy = kind === 'buddy';
+  const limb = (a: P, b: P, w = 24) =>
+    buddy ? (
+      <g>
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#101012" strokeWidth={w + 14} strokeLinecap="round" />
+        <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={w} strokeLinecap="round" />
+      </g>
+    ) : (
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={w} strokeLinecap="round" />
+    );
   const joint = (p: P, r = 12) => <circle cx={p[0]} cy={p[1]} r={r} fill="#050505" stroke={color} strokeWidth={7} />;
   return (
     <svg viewBox="0 0 600 760" width={600} height={760} style={{overflow: 'visible'}}>
       <ellipse cx={300} cy={748} rx={150} ry={14} fill="rgba(0,0,0,0.35)" />
-      {limb(pose.neck, pose.hip, 26)}
-      {limb(pose.shL, pose.shR)}
+      {buddy ? null : limb(pose.neck, pose.hip, 26)}
+      {buddy ? null : limb(pose.shL, pose.shR)}
       {limb(pose.shL, pose.elL)}
       {limb(pose.elL, pose.haL)}
       {limb(pose.shR, pose.elR)}
@@ -154,14 +238,20 @@ export const Mascot: React.FC<{color: string; spans: GestureSpan[]; mouth: {t: n
       {limb(pose.knL, pose.ftL)}
       {limb(pose.hpR, pose.knR)}
       {limb(pose.knR, pose.ftR)}
-      {[pose.shL, pose.shR, pose.elL, pose.elR, pose.hpL, pose.hpR, pose.knL, pose.knR].map((p, k) => (
-        <React.Fragment key={k}>{joint(p)}</React.Fragment>
-      ))}
+      {buddy ? (
+        <path
+          d={`M${pose.shL[0] - 18} ${pose.shL[1] - 6} Q${pose.neck[0]} ${pose.neck[1] - 26} ${pose.shR[0] + 18} ${pose.shR[1] - 6} L${pose.hpR[0] + 30} ${pose.hip[1] + 14} Q${pose.hip[0]} ${pose.hip[1] + 48} ${pose.hpL[0] - 30} ${pose.hip[1] + 14} Z`}
+          fill={shade(color, -0.12)} stroke="#101012" strokeWidth={10} strokeLinejoin="round"
+        />
+      ) : (
+        [pose.shL, pose.shR, pose.elL, pose.elR, pose.hpL, pose.hpR, pose.knL, pose.knR].map((p, k) => <React.Fragment key={k}>{joint(p)}</React.Fragment>)
+      )}
       {[pose.haL, pose.haR, pose.ftL, pose.ftR].map((p, k) => (
         <circle key={k} cx={p[0]} cy={p[1]} r={17} fill={color} />
       ))}
       <g transform={`rotate(${tilt} ${hx} ${hy + 60})`}>
-        <circle cx={hx} cy={hy} r={94} fill="#101012" stroke={color} strokeWidth={12} />
+        <circle cx={hx} cy={hy} r={94} fill={buddy ? color : '#101012'} stroke={buddy ? '#101012' : color} strokeWidth={12} />
+        {buddy ? <ellipse cx={hx - 34} cy={hy - 46} rx={26} ry={14} fill="rgba(255,255,255,0.28)" transform={`rotate(-25 ${hx - 34} ${hy - 46})`} /> : null}
         {[-36, 36].map((dx) => (
           <g key={dx}>
             <ellipse cx={hx + dx} cy={hy - 16} rx={21} ry={27 * blink} fill="#FFFFFF" />
@@ -169,6 +259,7 @@ export const Mascot: React.FC<{color: string; spans: GestureSpan[]; mouth: {t: n
           </g>
         ))}
         <Mouth shape={shape} x={hx} y={hy + 46} />
+        {buddy ? <Accessory kind={accessory} hx={hx} hy={hy} color={color} /> : null}
       </g>
     </svg>
   );

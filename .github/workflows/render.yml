@@ -1,5 +1,7 @@
-# Renders every spec in specs/ that has no release yet, and publishes each video as a GitHub release (mp4 + frame sheet),
-# so it can be watched from a phone. Runs when specs change, by hand, and once a day; needs nothing from a desktop.
+# The whole studio, on GitHub Actions only: refreshes the facts of our live App Store apps (description, screenshots, icon),
+# writes new talking-mascot scripts where an app has fewer than `per_app` (GitHub Models, checked against the store text),
+# commits them, then renders every spec without a release and publishes each video as a release (mp4 + frame sheet).
+# Runs when specs or code change, by hand, and once a day; needs nothing from a desktop.
 name: render
 on:
   push:
@@ -9,21 +11,40 @@ on:
       only:
         description: 'one spec id to (re)render, e.g. ba-talk-01 (empty: every spec without a release)'
         default: ''
+      per_app:
+        description: 'write scripts until every app has this many (0: write none)'
+        default: '1'
   schedule:
     - cron: '20 4 * * *'
 permissions:
   contents: write
+  models: read
 concurrency:
   group: render
   cancel-in-progress: false
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: app facts and new scripts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q pillow==11.3.0
+          python tools/discover.py
+          n="${{ inputs.per_app }}"; [ -z "$n" ] && n=1
+          if [ "$n" != "0" ] && [ -z "${{ inputs.only }}" ]; then python tools/write_specs.py --per-app "$n" --max 12 || true; fi
+          git config user.name "ugc-studio"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add specs apps/index.json apps/*/facts.json
+          if ! git diff --cached --quiet; then git commit -qm "scripts and app facts $(date -u +%F)"; git pull -q --rebase && git push -q; fi
       - name: which specs
         id: todo
         run: |
@@ -39,10 +60,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - if: steps.todo.outputs.list != ''
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
       - if: steps.todo.outputs.list != ''
         name: tools
         run: |

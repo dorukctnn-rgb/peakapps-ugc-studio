@@ -12,7 +12,7 @@ const {fontFamily: ANTON} = loadAnton('normal', {weights: ['400'], subsets: ['la
 
 type Word = {w: string; t: number; e: number; line: number; hot: boolean};
 type Line = {from: number; to: number; gesture: Gesture; bg?: string | null; card?: string | null; text: string};
-type Seg = {kind: 'bg' | 'card'; name: string; src: string; from: number; to: number; startFrom: number};
+type Seg = {kind: 'bg' | 'card'; name: string; src: string; from: number; to: number; startFrom: number; aspect?: number};
 
 export type TalkProps = {
   id: string;
@@ -23,8 +23,8 @@ export type TalkProps = {
   lines: Line[];
   mouth: {t: number; s: string}[];
   segments: Seg[];
-  brand: {accent: string; bg: string; logo: string; cta: string; url: string};
-  mascot: {kind: string; color: string};
+  brand: {accent: string; bg: string; logo: string; cta: string; url: string; logoKind?: string; name?: string};
+  mascot: {kind: string; color: string; accessory?: string};
   end: {from: number; gesture: Gesture};
 };
 
@@ -118,10 +118,11 @@ const Card: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
   const s = spring({frame, fps, config: {damping: 15, stiffness: 160}});
   const leave = interpolate(frame, [dur - 7, dur], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const floatY = Math.sin(frame / 22) * 8;
+  const width = Math.round(Math.min(640, 1120 / (seg.aspect ?? 1.86)));   // tall phone screens get narrower, never past y 1270
   return (
     <div
       style={{
-        position: 'absolute', left: '50%', top: 150, width: 640,
+        position: 'absolute', left: '50%', top: 150, width,
         transform: `translateX(-50%) translateY(${(1 - s) * 900 + leave * -60 + floatY}px) perspective(1400px) rotateY(${(1 - s) * -18 + Math.sin(frame / 40) * 3}deg) rotate(${-3 + (1 - s) * 8}deg) scale(${1 - leave * 0.1})`,
         opacity: 1 - leave,
         borderRadius: 40, overflow: 'hidden', border: `6px solid ${accent}`,
@@ -144,16 +145,23 @@ const EndCard: React.FC<{brand: TalkProps['brand']}> = ({brand}) => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{background: brand.bg, opacity: veil}} />
-      <div style={{position: 'absolute', top: 360, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: a, transform: `translateY(${(1 - a) * 24}px)`}}>
-        <Img src={staticFile(brand.logo)} style={{width: 780, height: 'auto'}} />
-      </div>
-      <div style={{position: 'absolute', top: 620, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+      {brand.logoKind === 'icon' ? (
+        <div style={{position: 'absolute', top: 250, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, opacity: a, transform: `translateY(${(1 - a) * 24}px)`}}>
+          <Img src={staticFile(brand.logo)} style={{width: 240, height: 240, borderRadius: 54, boxShadow: '0 24px 60px rgba(0,0,0,0.5)'}} />
+          <div style={{fontFamily: INTER, fontWeight: 900, fontSize: 96, color: '#FFFFFF', letterSpacing: -2}}>{brand.name}</div>
+        </div>
+      ) : (
+        <div style={{position: 'absolute', top: 360, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: a, transform: `translateY(${(1 - a) * 24}px)`}}>
+          <Img src={staticFile(brand.logo)} style={{width: 780, height: 'auto'}} />
+        </div>
+      )}
+      <div style={{position: 'absolute', top: brand.logoKind === 'icon' ? 720 : 620, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
         <div style={{opacity: b, transform: `scale(${0.88 + 0.12 * b})`, background: brand.accent, color: brand.bg, borderRadius: 18, padding: '28px 66px', fontFamily: INTER, fontWeight: 900, fontSize: 70, letterSpacing: 1.5, display: 'flex', alignItems: 'center', gap: 22}}>
           <svg width="44" height="48" viewBox="0 0 40 44" aria-hidden="true"><path d="M4 3 L37 22 L4 41 Z" fill={brand.bg} /></svg>
           {brand.cta}
         </div>
       </div>
-      <div style={{position: 'absolute', top: 830, left: 0, right: 0, textAlign: 'center', opacity: c, transform: `translateY(${(1 - c) * 16}px)`, fontFamily: INTER, fontWeight: 900, fontSize: 84, color: '#FFFFFF'}}>
+      <div style={{position: 'absolute', top: brand.logoKind === 'icon' ? 930 : 830, left: 60, right: 60, textAlign: 'center', opacity: c, transform: `translateY(${(1 - c) * 16}px)`, fontFamily: INTER, fontWeight: 900, fontSize: brand.url.length > 18 ? 58 : 84, lineHeight: 1.15, color: '#FFFFFF'}}>
         {brand.url}
       </div>
     </AbsoluteFill>
@@ -190,7 +198,7 @@ export const Talk: React.FC<TalkProps> = (p) => {
         </Sequence>
       ) : null}
       <div style={{position: 'absolute', left: '50%', bottom: inEnd ? 40 : 30, width: 600, height: 760, transform: `translateX(-50%) scale(${sc})`, transformOrigin: '50% 100%'}}>
-        <Mascot color={p.mascot.color} spans={spans} mouth={p.mouth} look={cardNow ? -0.6 : 0} />
+        <Mascot kind={p.mascot.kind} accessory={p.mascot.accessory} color={p.mascot.color} spans={spans} mouth={p.mouth} look={cardNow ? -0.6 : 0} />
       </div>
       {p.lines.map((l, i) => {
         const ws = p.words.filter((w) => w.line === i);
