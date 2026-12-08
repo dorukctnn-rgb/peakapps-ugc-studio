@@ -1,0 +1,34 @@
+{
+ "id": "glidecue-p-01",
+ "lines": [
+  {
+   "text": "Wait, it does what with your script?"
+  },
+  {
+   "text": "Look, it hides words as you rehearse."
+  },
+  {
+   "text": "And the text follows your voice."
+  },
+  {
+   "text": "Check your pace and filler words."
+  },
+  {
+   "text": "Search Glidecue: Voice Teleprompter on the App Store."
+  }
+ ],
+ "persona": {
+  "url": "",
+  "prompt": "RAW photo, candid smartphone front camera video frame of a friendly 25 year old American woman content creator, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, cozy bright apartment living room background softly blurred, soft window light, natural skin texture, light freckles, casual oversized cream sweater, long wavy brown hair, vertical framing",
+  "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
+  "seed": 20261208
+ },
+ "voice": {
+  "exaggeration": 0.75,
+  "cfg_weight": 0.35,
+  "seed": 11
+ },
+ "prompt": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements.",
+ "app": "glidecue",
+ "spec": "specs-presenter/glidecue/glidecue-p-01.json"
+}
