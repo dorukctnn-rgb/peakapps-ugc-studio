@@ -36,7 +36,7 @@ jobs:
       - name: tools (python)
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          pip install -q pillow==11.3.0 kaggle faster-whisper soundfile "numpy<2.3"
+          pip install -q pillow==11.3.0 kaggle six faster-whisper soundfile "numpy<2.3"
           python tools/discover.py
       - name: script
         id: script
