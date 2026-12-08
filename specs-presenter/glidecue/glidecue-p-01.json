@@ -1,0 +1,84 @@
+{
+  "id": "glidecue-p-01",
+  "app": "glidecue",
+  "title": "Glidecue: Voice Teleprompter Hook",
+  "hook": "a reaction hook",
+  "brand": {
+    "accent": "#FBB43C",
+    "bg": "#0B0B0F",
+    "logo": "apps/glidecue/icon.png",
+    "logoKind": "icon",
+    "name": "Glidecue",
+    "cta": "DOWNLOAD",
+    "url": "Search “Glidecue” on the App Store"
+  },
+  "footage": {
+    "s1": {
+      "image": "apps/glidecue/s1.jpg"
+    },
+    "s2": {
+      "image": "apps/glidecue/s2.jpg"
+    },
+    "s3": {
+      "image": "apps/glidecue/s3.jpg"
+    },
+    "s4": {
+      "image": "apps/glidecue/s4.jpg"
+    },
+    "s5": {
+      "image": "apps/glidecue/s5.jpg"
+    },
+    "s6": {
+      "image": "apps/glidecue/s6.jpg"
+    }
+  },
+  "lines": [
+    {
+      "text": "Wait, it does what with your script?",
+      "card": null,
+      "hot": [
+        "does what"
+      ]
+    },
+    {
+      "text": "Look, it hides words as you rehearse.",
+      "card": "s1",
+      "hot": [
+        "hides words"
+      ]
+    },
+    {
+      "text": "And the text follows your voice.",
+      "card": "s3",
+      "hot": [
+        "follows your voice"
+      ]
+    },
+    {
+      "text": "Check your pace and filler words.",
+      "card": "s5",
+      "hot": [
+        "filler words"
+      ]
+    },
+    {
+      "text": "Search Glidecue: Voice Teleprompter on the App Store.",
+      "card": "s6",
+      "hot": [
+        "Glidecue: Voice Teleprompter"
+      ]
+    }
+  ],
+  "end": {
+    "seconds": 2.6
+  },
+  "claims": {
+    "hides words": "Glidecue’s memorize mode hides a little more of your script with every rehearsal",
+    "follows your voice": "Voice follow is on from the first take, and the text moves as you speak",
+    "filler words": "the filler words it heard"
+  },
+  "source": {
+    "store": "https://apps.apple.com/us/app/glidecue-voice-teleprompter/id6841440617",
+    "writer": "gemini-2.5-flash"
+  }
+}
