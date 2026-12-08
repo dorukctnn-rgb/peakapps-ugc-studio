@@ -24,31 +24,76 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 TESTIMONIAL = re.compile(r"(i've been using|i have been using|been using it for|changed my life|my favorite app|i use it every|"
                          r"i swear by|five stars|5 stars|best app|i paid|my subscription|after \d+ (days|weeks|months))", re.I)
+# The format is copied from the reference ads Doruk chose (marketing/ugc/_work/refs, measured 8 Dec 2026): the Muse
+# creator ad (33.8 s, 3.9 words/s, a cut every 1.4 s, speech from frame 0) and the Nex/Sonic creator ad (2.9 words/s).
 HOOKS = [
-    "a reaction hook: the presenter is surprised by what the app does ('wait, it does WHAT?')",
-    "a problem hook: name the exact pain of the target user in their words, then show the fix",
-    "a POV hook: 'POV: ...' a moment the target user knows well",
-    "a challenge hook: 'stop doing X the hard way' then show the app",
+    "a pain hook like the Muse ad ('I have over 40 save folders on Instagram and I never opened a single one'): "
+    "the target user's everyday problem said as a confession, concrete and a little funny",
+    "a 'stop doing X the hard way' hook, then the app as the easy way",
+    "a 'POV: you ...' hook about a moment the target user knows well, then the fix",
+    "a reaction hook: 'okay, this app just did something I didn't expect', then the problem it solves",
 ]
 
-SYSTEM = """You write 15-22 second vertical videos for TikTok, Reels and Shorts. A friendly, excited young woman (a
-content creator, fictional) talks straight to the camera and shows a small mobile app, reacting to it like the best
-creator ads: scroll-stopping first line, fast and energetic, casual spoken American English, contractions, short
-sentences, real reactions ("wait", "okay", "no way", "look"), then the app screens, then a call to action.
+SYSTEM = """You write a 28-34 second vertical creator ad (TikTok, Reels, Shorts) copying the structure of this proven
+creator ad for the Muse app, line by line:
+  "I have over 40 save folders on Instagram and I never opened a single one."      <- hook: concrete everyday pain
+  "So, I use the new Muse app from Meta to actually fix it."                       <- the app named in line 2
+  "You get to build your own personal agent inside Muse."                          <- what the app is, plainly
+  "Hey Iris, my saves are scattered everywhere... pull them all into one place."  <- the demo, step by step, what
+  "Then Iris asks me before touching anything. Once approved, Iris got to work."     you do and what the app does
+  "Now every save folder lives in one dashboard."                                  <- the result
+  "Muse keeps me updated and even flags the old ones I never went back to."        <- one more payoff detail
+  "There's no more digging and searching. Muse just handles it."                   <- the relief
+  "Download Muse from Meta and build your own agent today."                        <- call to action
+A friendly, energetic young woman (a creator) talks fast and naturally to the camera, about 4 words per second, no
+pauses, casual spoken American English with contractions.
 
 Hard rules:
-- 5 to 7 lines; each line at most 12 words; the first line at most 9 words; at most 70 words in total.
-- She demonstrates and reacts; she must NOT claim to be a customer or a long-time user: no "I've been using",
-  no "changed my life", no "my favorite", no reviews or stars, no prices paid.
-- Only facts that the store description states; list each one under "claims" with an exact quote from the description.
-  Never say free unless the description says it. No numbers that are not in the description.
+- 7 or 8 lines; each line 9 to 20 words (one or two short sentences); 95 to 125 words in total.
+- Line 1 is the hook (no app name). Line 2 names the app. The middle lines walk through actually using the app, step by
+  step, in the present tense ("I paste my script, hit record, and look, the text follows my voice"). Then the result and
+  the relief. The last line: "Download <app name> on the App Store" plus one short reason.
+- She demonstrates in the present tense; she must NOT claim past or long-term use or results: no "I've been using",
+  "for months", "changed my life", "my favorite", no reviews or stars, no prices paid.
+- Only app features the store description states; list each feature under "claims" with an exact quote from the
+  description. Never say free unless the description says it. No numbers anywhere unless they are in the description.
 - Never mention how anything was made: no AI, artificial, intelligence, algorithm, generated, GPT.
 - No superlatives (best, #1, guaranteed), no hashtags, no emojis.
-- The last line names the app and says to search for it on the App Store.
-- "card": the store screenshot ("s1".."s6") shown while that line is spoken, matching what the line says; the first
-  line has no card; use 3 to 4 different screenshots.
-- "hot": 1 to 3 words copied exactly from the line, shown big in the brand colour.
-Return only JSON: {"title": "...", "lines": [{"text": "...", "card": "s2" or null, "hot": ["..."]}], "claims": {"...": "exact quote"}}"""
+- "card": the store screenshot ("s1".."s6") floating next to her while that line is spoken, showing what the line
+  describes. Line 1 has no card; demo and result lines have cards; use 3 to 5 different screenshots.
+- "hot": 1 to 3 words copied exactly from the line (the key idea, the app name), shown huge in the brand colour.
+Return only JSON: {"title": "...", "lines": [{"text": "...", "card": "s2" or null, "hot": ["..."]}],
+"claims": {"...": "exact quote"}}"""
+
+# write_specs.check is shared with the mascot videos (5-7 short lines); the presenter ads are longer
+SHAPE = ("lines, need", " words in total", "has ", "the first line has no card", "the last line must name")
+
+
+def presenter_check(spec: dict, facts: dict) -> list[str]:
+    errs = [e for e in check(spec, facts) if not any(k in e for k in SHAPE)]
+    lines = spec.get("lines") or []
+    if not 7 <= len(lines) <= 8:
+        errs.append(f"{len(lines)} lines, need 7-8")
+    total = 0
+    for i, l in enumerate(lines):
+        n = len(l.get("text", "").split())
+        total += n
+        if not 8 <= n <= 20:
+            errs.append(f"line {i + 1} has {n} words, need 9-20")
+        if TESTIMONIAL.search(l.get("text", "")):
+            errs.append(f"line {i + 1} sounds like a customer testimonial: {TESTIMONIAL.search(l['text']).group(0)}")
+    if not 92 <= total <= 128:
+        errs.append(f"{total} words in total, need 95-125")
+    name = facts["name"].lower()
+    if len(lines) > 1 and name not in lines[1].get("text", "").lower():
+        errs.append("line 2 must name the app")
+    if lines and not (name in lines[-1].get("text", "").lower() and "app store" in lines[-1]["text"].lower()):
+        errs.append("the last line must say Download <app> on the App Store")
+    if lines and lines[0].get("card"):
+        errs.append("line 1 has no card")
+    if len({l.get("card") for l in lines if l.get("card")}) < 3:
+        errs.append("use at least 3 different screenshots")
+    return errs
 
 
 def b64(path: str) -> str:
@@ -98,10 +143,7 @@ def main() -> None:
         for l in spec.get("lines", []):
             l["gesture"] = "idle"
         spec.setdefault("claims", {})
-        errs = check(spec, facts)
-        for i, l in enumerate(spec.get("lines", [])):
-            if TESTIMONIAL.search(l.get("text", "")):
-                errs.append(f"line {i + 1} sounds like a customer testimonial: {TESTIMONIAL.search(l['text']).group(0)}")
+        errs = presenter_check(spec, facts)
         if not errs:
             break
         print(f"try {attempt + 1}: {errs}", flush=True)

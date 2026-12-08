@@ -6,11 +6,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a friendly 25 year old American woman content creator, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, cozy bright apartment living room background softly blurred, soft window light, natural skin texture, light freckles, casual oversized cream sweater, long wavy brown hair, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 11
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 11,
+      "kokoro": "af_heart"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "leano": {
     "key": "leano-host",
@@ -19,11 +20,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a fit friendly 26 year old woman in a sports top and zip hoodie, hair in a high ponytail, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a bright home gym corner with a yoga mat softly blurred, morning light, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 801
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 801,
+      "kokoro": "af_bella"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "rowbird": {
     "key": "rowbird-host",
@@ -32,11 +34,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a cozy 24 year old woman with round glasses and a chunky knit cardigan, auburn hair in a messy bun, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a warm living room with yarn baskets softly blurred, lamp light, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 802
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 802,
+      "kokoro": "af_sarah"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "owlday": {
     "key": "owlday-host",
@@ -45,11 +48,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a 28 year old nurse in navy scrubs with a lanyard, dark hair tied back, tired but cheerful, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a small apartment kitchen at dawn softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 803
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 803,
+      "kokoro": "af_nova"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "roadwake": {
     "key": "roadwake-host",
@@ -58,11 +62,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a 27 year old woman in a denim jacket sitting in the driver seat of a parked car, seatbelt on, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a car interior with the windshield and a sunny street softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 804
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 804,
+      "kokoro": "af_kore"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "claymo": {
     "key": "claymo-host",
@@ -71,11 +76,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a creative 23 year old woman with short pastel pink hair and a paint-stained apron, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, an art studio desk with clay figures and a ring light softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 805
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 805,
+      "kokoro": "af_aoede"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "corpora": {
     "key": "corpora-host",
@@ -84,11 +90,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a 22 year old medical student in a white lab coat over a hoodie, long black hair, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a study desk with anatomy books softly blurred, evening lamp light, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 806
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 806,
+      "kokoro": "af_jessica"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "benchwise": {
     "key": "benchwise-host",
@@ -97,11 +104,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a 29 year old woman woodworker in a canvas work apron and flannel shirt, safety glasses on her head, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a home woodworking garage with a workbench and tools softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 807
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 807,
+      "kokoro": "af_river"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "tinyroute": {
     "key": "tinyroute-host",
@@ -110,11 +118,12 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a friendly 33 year old mom in a casual sweater, shoulder length blonde hair, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a sunny kitchen with a school backpack on the counter softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 808
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 808,
+      "kokoro": "af_alloy"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   },
   "halolo": {
     "key": "halolo-host",
@@ -123,10 +132,11 @@
     "prompt": "RAW photo, candid smartphone front camera video frame of a 22 year old gamer girl with headphones around her neck and an oversized hoodie, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, a bedroom with colorful LED strip lights on the wall softly blurred, natural skin texture, vertical framing",
     "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
     "voice": {
-      "exaggeration": 0.6,
-      "cfg_weight": 0.3,
-      "seed": 809
+      "exaggeration": 0.7,
+      "cfg_weight": 0.35,
+      "seed": 809,
+      "kokoro": "af_sky"
     },
-    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+    "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
   }
 }

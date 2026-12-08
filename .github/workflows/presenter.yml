@@ -54,6 +54,17 @@ jobs:
           fi
           echo "spec=$spec" >> "$GITHUB_OUTPUT"
           echo "id=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$spec")" >> "$GITHUB_OUTPUT"
+      - name: voice on the CPU (female sample, pace and clarity checked line by line)
+        if: inputs.backend != 'release'
+        run: |
+          sudo apt-get install -y -q espeak-ng
+          python -m venv /tmp/vox
+          /tmp/vox/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/vox/bin/pip install -q chatterbox-tts "setuptools<81" peft kokoro faster-whisper soundfile
+          /tmp/vox/bin/python tools/presenter_voice.py "${{ steps.script.outputs.spec }}"
+          id="${{ steps.script.outputs.id }}"
+          gh release delete "voice-$id" -y --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "voice-$id" voice-out/$id/* --title "voice-$id" --notes "voice of $id (checked: pitch, pace, words)"
       - name: talking clips on a GPU
         run: python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
       - name: keep the script and the presenter's face
@@ -61,7 +72,7 @@ jobs:
         run: |
           git config user.name "ugc-studio"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for d in specs-presenter presenter/faces queue; do if [ -e "$d" ]; then git add "$d"; fi; done
+          for d in specs-presenter presenter/faces presenter/voices queue; do if [ -e "$d" ]; then git add "$d"; fi; done
           if ! git diff --cached --quiet; then git commit -qm "presenter: ${{ steps.script.outputs.id }}"; git pull -q --rebase && git push -q; fi
       - if: inputs.backend != 'colab'
         uses: actions/setup-node@v4

@@ -64,10 +64,15 @@ img.crop((left, 0, left + cw, int(cw * 832 / 480))).resize((480, 832)).save(sys.
     # Kaggle's own Python is 3.13; Chatterbox and EchoMimic want 3.11: each gets its own uv environment
     sh([sys.executable, "-m", "pip", "install", "-q", "uv"])
     UV = f"{sys.executable} -m uv"
-    cb = f"{T}/cbenv"
-    sh(f"{UV} venv -q --allow-existing -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts 'setuptools<81' peft")
-    tts = f"{T}/tts.py"
-    open(tts, "w").write(r'''
+    if JOB.get("wavs"):        # made and checked beforehand on the CPU runner (tools/presenter_voice.py)
+        for i, u in enumerate(JOB["wavs"]):
+            urllib.request.urlretrieve(u, f"{W}/line_{i:02d}.wav")
+        log(f"voices downloaded ({len(JOB['wavs'])})")
+    else:
+        cb = f"{T}/cbenv"
+        sh(f"{UV} venv -q --allow-existing -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts 'setuptools<81' peft")
+        tts = f"{T}/tts.py"
+        open(tts, "w").write(r'''
 import json, sys, torch, torchaudio
 import perth
 if perth.PerthImplicitWatermarker is None:        # its optional import failed: keep running with the plain marker
@@ -86,13 +91,13 @@ for i, line in enumerate(job["lines"]):
     torchaudio.save(f"{sys.argv[2]}/line_{i:02d}.wav", wav, m.sr)
     print("voice", i, wav.shape[-1] / m.sr, flush=True)
 ''')
-    json.dump(JOB, open(f"{T}/job.json", "w"))
-    if JOB.get("voice", {}).get("ref_url"):
-        urllib.request.urlretrieve(JOB["voice"]["ref_url"], f"{T}/ref.wav")
-        JOB["voice"]["ref"] = f"{T}/ref.wav"
         json.dump(JOB, open(f"{T}/job.json", "w"))
-    sh([f"{cb}/bin/python", tts, f"{T}/job.json", W])
-    log("voices done")
+        if JOB.get("voice", {}).get("ref_url"):
+            urllib.request.urlretrieve(JOB["voice"]["ref_url"], f"{T}/ref.wav")
+            JOB["voice"]["ref"] = f"{T}/ref.wav"
+            json.dump(JOB, open(f"{T}/job.json", "w"))
+        sh([f"{cb}/bin/python", tts, f"{T}/job.json", W])
+        log("voices done")
 
     # ---- 3. the talking clips --------------------------------------------------------------------------------------
     em = f"{T}/echomimic_v3"

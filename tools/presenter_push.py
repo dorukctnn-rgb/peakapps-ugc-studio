@@ -43,6 +43,10 @@ def main(path: str) -> None:
     job = {"id": spec["id"], "lines": [{"text": l["text"]} for l in spec["lines"]],
            "persona": {"url": url, "prompt": p["prompt"], "negative": p.get("negative", ""), "seed": p.get("seed", 7)},
            "voice": p.get("voice", {}), "prompt": p.get("motion", "")}
+    vdir = os.path.join(ROOT, "voice-out", spec["id"])
+    if os.path.isdir(vdir):                                 # voices made and checked on the CPU runner (presenter_voice.py)
+        base = f"https://github.com/{repo}/releases/download/voice-{spec['id']}"
+        job["wavs"] = [f"{base}/line_{i:02d}.wav" for i in range(len(spec["lines"]))]
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET", "KAGGLE_USERNAME", "KAGGLE_KEY"):
         if k in os.environ:                                   # a secret saved from PowerShell can start with a BOM
             os.environ[k] = os.environ[k].strip().lstrip("﻿")
