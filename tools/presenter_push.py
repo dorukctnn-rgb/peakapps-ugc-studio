@@ -44,7 +44,7 @@ def main(path: str) -> None:
     slug = f"ugc-presenter-{spec['app']}"          # one kernel per app, so apps can run side by side
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python", "kernel_type": "script",
             "is_private": "true", "enable_gpu": "true", "enable_tpu": "false", "enable_internet": "true",
-            "machine_shape": os.environ.get("KAGGLE_MACHINE", "NvidiaTeslaT4"),
+            "machine_shape": os.environ.get("KAGGLE_MACHINE", "NvidiaTeslaP100"),
             "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "model_sources": []}
     json.dump(meta, open(os.path.join(kdir, "kernel-metadata.json"), "w"), indent=1)
     try:
