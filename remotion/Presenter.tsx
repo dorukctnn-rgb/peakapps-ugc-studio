@@ -30,7 +30,7 @@ const Panel: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
   const dur = (seg.to - seg.from) * fps;
   const s = spring({frame, fps, config: {damping: 16, stiffness: 190}});
   const leave = interpolate(frame, [dur - 5, dur], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const h = 980;
+  const h = 900;
   const w = Math.round(h / (seg.aspect ?? 2.17));
   return (
     <div
@@ -74,8 +74,8 @@ export const Presenter: React.FC<PresenterProps> = (p) => {
   const inEnd = t >= p.end.from;
   const panelUp = p.segments.some((s) => s.kind === 'card' && t >= s.from && t < s.to);
   // with a panel up she is framed wide and moved left, so the panel never covers her face
-  const zoom = panelUp ? 1.08 : ZOOMS[Math.floor(t / SHOT) % ZOOMS.length];
-  const shiftX = panelUp ? -170 : 0;
+  const zoom = panelUp ? 1.25 : ZOOMS[Math.floor(t / SHOT) % ZOOMS.length];
+  const shiftX = panelUp ? -120 : 0;     // (1.25 - 1) * 540 = 135 > 120: no edge shows
   return (
     <AbsoluteFill style={{background: p.brand.bg, overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `translateX(${shiftX}px) scale(${zoom})`, transformOrigin: '50% 30%'}}>
