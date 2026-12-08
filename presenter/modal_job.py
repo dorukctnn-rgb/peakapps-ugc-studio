@@ -43,10 +43,10 @@ def face(prompt: str, negative: str, seed: int) -> bytes:
     img = pipe(prompt=prompt, negative_prompt=negative, width=832, height=1216, num_inference_steps=30, guidance_scale=5.0,
                generator=torch.Generator("cuda").manual_seed(seed)).images[0]
     w, h = img.size
-    th = int(w * 832 / 480)
-    top = max(0, min(h - th, int(h * 0.04)))
+    cw = min(w, int(h * 480 / 832))
+    left = (w - cw) // 2
     buf = io.BytesIO()
-    img.crop((0, top, w, top + th)).resize((480, 832)).save(buf, "JPEG", quality=95)
+    img.crop((left, 0, left + cw, int(cw * 832 / 480))).resize((480, 832)).save(buf, "JPEG", quality=95)
     vol.commit()
     return buf.getvalue()
 

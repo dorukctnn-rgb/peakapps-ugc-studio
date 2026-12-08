@@ -52,9 +52,9 @@ img = pipe(prompt=p["prompt"], negative_prompt=p.get("negative", ""), width=832,
            num_inference_steps=30, guidance_scale=5.0, generator=g).images[0]
 # EchoMimic works at 480x832 (portrait): crop the SDXL frame to that shape around the upper body
 w, h = img.size
-th = int(w * 832 / 480)
-top = max(0, min(h - th, int(h * 0.04)))
-img.crop((0, top, w, top + th)).resize((480, 832)).save(sys.argv[2], quality=95)
+cw = min(w, int(h * 480 / 832))          # the widest 480:832 window that fits, centred (never outside the image)
+left = (w - cw) // 2
+img.crop((left, 0, left + cw, int(cw * 832 / 480))).resize((480, 832)).save(sys.argv[2], quality=95)
 ''')
         json.dump(persona, open(f"{T}/persona.json", "w"))
         sh([sys.executable, face_py, f"{T}/persona.json", pimg])

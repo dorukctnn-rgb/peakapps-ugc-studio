@@ -28,6 +28,22 @@ def dur(path: str) -> float:
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]).decode().strip())
 
 
+def black_crop(path: str) -> str:
+    """'crop=w:h:x:y,' when the clip carries a black band (cropdetect over its first frames), else ''."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-vf", "cropdetect=limit=24:round=2:reset=0", "-frames:v", "12", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    found = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+    if not found:
+        return ""
+    w, h, x, y = map(int, found[-1])
+    W, H = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                                             "-of", "csv=p=0", path]).decode().strip().split(",")[:2])
+    if w >= W - 4 and h >= H - 4:
+        return ""
+    print(f"{os.path.basename(path)}: cutting a black band, crop {w}x{h}+{x}+{y}")
+    return f"crop={w}:{h}:{x}:{y},"
+
+
 def bare(w: str) -> str:
     return re.sub(r"[^a-z0-9']", "", w.lower())
 
@@ -44,7 +60,8 @@ def main(path: str) -> None:
         c = os.path.join(src, f"clip_{i:02d}.mp4")
         dst = os.path.join(out, f"clip_{i:02d}.mp4")
         # 30 fps, the frame scaled up for a 1080x1920 canvas (the canvas crops it), audio kept for the voice
-        B.run(["ffmpeg", "-loglevel", "error", "-y", "-i", c, "-vf", "scale=1080:-2:flags=lanczos,fps=30", "-c:v", "libx264",
+        crop = black_crop(c)
+        B.run(["ffmpeg", "-loglevel", "error", "-y", "-i", c, "-vf", crop + "scale=1080:-2:flags=lanczos,fps=30", "-c:v", "libx264",
                "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", dst])
         d = dur(dst)
         clips.append({"src": f"build/{sid}/clip_{i:02d}.mp4", "from": round(t, 3), "to": round(t + d, 3)})
