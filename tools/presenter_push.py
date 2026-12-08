@@ -1,4 +1,4 @@
-"""Sends the talking-clip job of one presenter spec to a Kaggle GPU, waits for it and downloads the clips.
+"""Makes the talking clips of one presenter spec on a GPU: Modal by default (BACKEND=modal), Kaggle as the free fallback.
 
     python tools/presenter_push.py specs-presenter/<slug>/<id>.json      -> kaggle-out/<id>/{clip_XX.mp4, persona.jpg, report.json}
 
@@ -25,6 +25,14 @@ def kaggle(*args: str, check: bool = True) -> str:
     return out
 
 
+def keep_face(out: str, saved: str) -> None:
+    """The presenter's face is made once and reused by every later video of the app."""
+    face = os.path.join(out, "persona.jpg")
+    if not os.path.exists(saved) and os.path.exists(face):
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        shutil.copy(face, saved)
+
+
 def main(path: str) -> None:
     spec = json.load(open(path, encoding="utf-8"))
     personas = json.load(open(os.path.join(ROOT, "presenter", "personas.json"), encoding="utf-8"))
@@ -35,6 +43,21 @@ def main(path: str) -> None:
     job = {"id": spec["id"], "lines": [{"text": l["text"]} for l in spec["lines"]],
            "persona": {"url": url, "prompt": p["prompt"], "negative": p.get("negative", ""), "seed": p.get("seed", 7)},
            "voice": p.get("voice", {}), "prompt": p.get("motion", "")}
+    if os.environ.get("BACKEND", "modal") == "modal":       # Modal: GPUs on demand, no queue
+        out = os.path.join(ROOT, "kaggle-out", spec["id"])
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        jf = os.path.join(out, "job.json")
+        json.dump(job, open(jf, "w", encoding="utf-8"), ensure_ascii=False)
+        r = subprocess.run(["modal", "run", os.path.join(ROOT, "presenter", "modal_job.py"), "--job", jf, "--out", out])
+        rep = os.path.join(out, "report.json")
+        report = json.load(open(rep)) if os.path.exists(rep) else {}
+        print(json.dumps(report, indent=1)[:2000])
+        if r.returncode != 0 or not report.get("ok"):
+            sys.exit("modal job did not finish well")
+        keep_face(out, saved)
+        print("CLIPS", sorted(f for f in os.listdir(out) if f.startswith("clip_")))
+        return
     user = os.environ["KAGGLE_USERNAME"]
     kdir = os.path.join(ROOT, "kaggle-push")
     shutil.rmtree(kdir, ignore_errors=True)
@@ -73,10 +96,7 @@ def main(path: str) -> None:
         for f in log:
             print(open(os.path.join(out, f), encoding="utf-8", errors="replace").read()[-6000:])
         sys.exit(f"kaggle job did not finish well: {status}")
-    face = os.path.join(out, "persona.jpg")
-    if not os.path.exists(saved) and os.path.exists(face):    # keep the presenter's face for every later video
-        os.makedirs(os.path.dirname(saved), exist_ok=True)
-        shutil.copy(face, saved)
+    keep_face(out, saved)
     print("CLIPS", sorted(f for f in os.listdir(out) if f.startswith("clip_")))
 
 

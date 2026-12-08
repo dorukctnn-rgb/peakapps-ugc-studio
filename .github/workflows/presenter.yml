@@ -11,6 +11,9 @@ on:
       n:
         description: number of the video for this app (picks the hook)
         default: '1'
+      backend:
+        description: 'modal (GPU on demand) or kaggle (free, can queue)'
+        default: modal
       spec:
         description: 'an existing spec to (re)make instead of writing a new script, e.g. specs-presenter/glidecue/glidecue-p-01.json'
         default: ''
@@ -28,6 +31,9 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      BACKEND: ${{ inputs.backend }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,7 +42,7 @@ jobs:
       - name: tools (python)
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          pip install -q pillow==11.3.0 kaggle six faster-whisper soundfile "numpy<2.3"
+          pip install -q pillow==11.3.0 kaggle six modal faster-whisper soundfile "numpy<2.3"
           python tools/discover.py
       - name: script
         id: script
@@ -48,7 +54,7 @@ jobs:
           fi
           echo "spec=$spec" >> "$GITHUB_OUTPUT"
           echo "id=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$spec")" >> "$GITHUB_OUTPUT"
-      - name: talking clips on a Kaggle GPU
+      - name: talking clips on a GPU
         run: python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
       - name: keep the script and the presenter's face
         if: always()
