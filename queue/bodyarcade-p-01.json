@@ -1,0 +1,53 @@
+{
+ "id": "bodyarcade-p-01",
+ "lines": [
+  {
+   "text": "Home workouts bore me to death, so I play them like a video game instead."
+  },
+  {
+   "text": "This is BodyArcade, and my body is literally the controller."
+  },
+  {
+   "text": "I open it in my browser, allow the camera, and start jumping."
+  },
+  {
+   "text": "See those lines on me? That's the game reading every move I make."
+  },
+  {
+   "text": "I jump, punch and reach, and every clean move counts toward my combo."
+  },
+  {
+   "text": "Eleven short games for legs, arms, core and balance, and eight are free."
+  },
+  {
+   "text": "No install, no account, and my camera video never leaves my phone."
+  },
+  {
+   "text": "Go play free on BodyArcade dot com and duel a friend with one link."
+  }
+ ],
+ "persona": {
+  "url": "",
+  "prompt": "RAW photo, candid smartphone front camera video frame of a strikingly beautiful 24 year old woman fitness content creator, bright eyes, radiant wide smile, natural glowing skin with real texture and light freckles, long glossy dark brown hair in a high ponytail, fitted lime green athletic zip top zipped up, small gold hoop earrings, slightly flushed cheeks after a workout, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, bright modern living room background softly blurred with a big wall TV showing a colourful game, soft window light, ring light catchlights in her eyes, shot on iPhone, shallow depth of field, photorealistic",
+  "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
+  "seed": 20261209
+ },
+ "voice": {
+  "engine": "qwen",
+  "seed": 23,
+  "design": "A 24 year old American woman, a fitness creator filming a fun casual video on her phone for her followers right after a workout. Bright, warm, playful and genuinely excited, smiling while she talks, a little breathless, quick conversational pace, natural breaths and small laughs, real ups and downs in her voice. Close to the microphone, informal, not a narrator, not an announcer, not reading a script."
+ },
+ "prompt": "A young woman talks fast and energetically to the camera like an excited fitness creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements, ponytail swinging.",
+ "wavs": [
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_00.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_01.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_02.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_03.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_04.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_05.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_06.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-bodyarcade-p-01/line_07.wav"
+ ],
+ "app": "bodyarcade",
+ "spec": "specs-presenter/bodyarcade/bodyarcade-p-01.json"
+}
