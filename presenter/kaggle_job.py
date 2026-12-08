@@ -202,6 +202,14 @@ print("prompt embeds", {k: tuple(v.shape) for k, v in res.items()}, flush=True)
     ):
         assert old in lowram, "EchoMimic's loading code changed: " + old[:60]
         lowram = lowram.replace(old, new, 1)
+    # load the image encoder first and put it on the GPU, so it and the transformer never sit in RAM together
+    clip_start = lowram.index("    # Get Clip Image Encoder")
+    clip_end = lowram.index("    clip_image_encoder = clip_image_encoder.eval()\n") + len("    clip_image_encoder = clip_image_encoder.eval()\n")
+    clip_block = lowram[clip_start:clip_end]
+    lowram = lowram[:clip_start] + lowram[clip_end:]
+    first = "    transformer = WanTransformer.from_pretrained("
+    assert first in lowram, "EchoMimic's transformer loading changed"
+    lowram = lowram.replace(first, clip_block + "    import gc; gc.collect()\n" + first, 1)
     open(f"{em}/infer_flash_lowram.py", "w", encoding="utf-8").write(lowram)
     os.environ["PROMPT_EMBEDS"] = pe
     dtype = JOB.get("dtype", "bfloat16")
