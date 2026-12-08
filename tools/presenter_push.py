@@ -43,6 +43,9 @@ def main(path: str) -> None:
     job = {"id": spec["id"], "lines": [{"text": l["text"]} for l in spec["lines"]],
            "persona": {"url": url, "prompt": p["prompt"], "negative": p.get("negative", ""), "seed": p.get("seed", 7)},
            "voice": p.get("voice", {}), "prompt": p.get("motion", "")}
+    for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET", "KAGGLE_USERNAME", "KAGGLE_KEY"):
+        if k in os.environ:                                   # a secret saved from PowerShell can start with a BOM
+            os.environ[k] = os.environ[k].strip().lstrip("﻿")
     if os.environ.get("BACKEND", "modal") == "modal":       # Modal: GPUs on demand, no queue
         out = os.path.join(ROOT, "kaggle-out", spec["id"])
         shutil.rmtree(out, ignore_errors=True)
