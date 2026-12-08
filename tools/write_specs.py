@@ -79,8 +79,16 @@ def ask(messages: list[dict]) -> dict:
                                                          "Content-Type": "application/json", "Accept": "application/json"})
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
-                return json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
+            with urllib.request.urlopen(req, timeout=180) as r:
+                raw = r.read().decode("utf-8", "replace")
+            try:
+                content = json.loads(raw)["choices"][0]["message"]["content"] or ""
+            except Exception:
+                raise RuntimeError(f"models API answer is not JSON: {raw[:300]!r}")
+            m = re.search(r"\{.*\}", content, re.S)          # tolerate ```json fences or text around the object
+            if not m:
+                raise RuntimeError(f"no JSON object in the answer: {content[:300]!r}")
+            return json.loads(m.group(0))
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < 3:
                 time.sleep(65)
