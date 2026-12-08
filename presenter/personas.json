@@ -138,5 +138,18 @@
       "kokoro": "af_sky"
     },
     "motion": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements."
+  },
+  "bodyarcade": {
+    "key": "sienna",
+    "url": "",
+    "seed": 20261209,
+    "prompt": "RAW photo, candid smartphone front camera video frame of a strikingly beautiful 24 year old woman fitness content creator, bright eyes, radiant wide smile, natural glowing skin with real texture and light freckles, long glossy dark brown hair in a high ponytail, fitted lime green athletic zip top zipped up, small gold hoop earrings, slightly flushed cheeks after a workout, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, bright modern living room background softly blurred with a big wall TV showing a colourful game, soft window light, ring light catchlights in her eyes, shot on iPhone, shallow depth of field, photorealistic",
+    "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
+    "voice": {
+      "engine": "qwen",
+      "seed": 23,
+      "design": "A 24 year old American woman, a fitness creator filming a fun casual video on her phone for her followers right after a workout. Bright, warm, playful and genuinely excited, smiling while she talks, a little breathless, quick conversational pace, natural breaths and small laughs, real ups and downs in her voice. Close to the microphone, informal, not a narrator, not an announcer, not reading a script."
+    },
+    "motion": "A young woman talks fast and energetically to the camera like an excited fitness creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements, ponytail swinging."
   }
 }

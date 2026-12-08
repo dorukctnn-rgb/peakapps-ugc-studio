@@ -137,8 +137,20 @@ class ChatterboxVoice:
         return wav.squeeze(0).cpu().numpy().astype(np.float32), self.tts.sr
 
 
+def done_before(spec: dict, engine: str) -> bool:
+    """The voice of this exact script with this engine was made and checked already (a finished step never runs twice)."""
+    f = os.path.join(ROOT, "voice-out", spec["id"], "voice.json")
+    if not os.path.exists(f):
+        return False
+    r = json.load(open(f, encoding="utf-8"))
+    return r.get("engine") == engine and r.get("texts") == [l["text"] for l in spec["lines"]]
+
+
 def main(path: str) -> None:
     spec = json.load(open(path, encoding="utf-8"))
+    if done_before(spec, os.environ.get("VOICE_ENGINE") or "qwen"):
+        print("voice already made for this script, kept")
+        return
     personas = json.load(open(os.path.join(ROOT, "presenter", "personas.json"), encoding="utf-8"))
     p = personas[spec["app"]]
     v = p.get("voice", {})
@@ -153,7 +165,7 @@ def main(path: str) -> None:
     asr = WhisperModel("small.en", device="cpu", compute_type="int8")
     out = os.path.join(ROOT, "voice-out", spec["id"])
     os.makedirs(out, exist_ok=True)
-    report = {"id": spec["id"], "sample": os.path.relpath(sample, ROOT).replace(os.sep, "/"), "lines": []}
+    report = {"id": spec["id"], "engine": engine, "texts": [l["text"] for l in spec["lines"]], "sample": os.path.relpath(sample, ROOT).replace(os.sep, "/"), "lines": []}
     for i, line in enumerate(spec["lines"]):
         text = line["text"]
         n_words = len(text.split())

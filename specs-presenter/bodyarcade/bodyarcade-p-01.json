@@ -1,0 +1,104 @@
+{
+ "id": "bodyarcade-p-01",
+ "app": "bodyarcade",
+ "title": "My body is the controller",
+ "brand": {
+  "accent": "#D7FF1F",
+  "bg": "#050505",
+  "logo": "assets/bodyarcade/logo-dark.svg",
+  "name": "BodyArcade",
+  "cta": "PLAY FREE",
+  "url": "BodyArcade.com"
+ },
+ "footage": {
+  "g1": {
+   "file": "assets/bodyarcade/GAME1/pair.mp4"
+  },
+  "g2": {
+   "file": "assets/bodyarcade/GAME2/pair.mp4"
+  },
+  "g3": {
+   "file": "assets/bodyarcade/GAME3/pair.mp4"
+  }
+ },
+ "lines": [
+  {
+   "text": "Home workouts bore me to death, so I play them like a video game instead.",
+   "hot": [
+    "bore",
+    "video game"
+   ]
+  },
+  {
+   "text": "This is BodyArcade, and my body is literally the controller.",
+   "card": "g1",
+   "hot": [
+    "BodyArcade",
+    "controller"
+   ]
+  },
+  {
+   "text": "I open it in my browser, allow the camera, and start jumping.",
+   "card": "g1",
+   "hot": [
+    "browser",
+    "jumping"
+   ]
+  },
+  {
+   "text": "See those lines on me? That's the game reading every move I make.",
+   "card": "g2",
+   "hot": [
+    "lines",
+    "every"
+   ]
+  },
+  {
+   "text": "I jump, punch and reach, and every clean move counts toward my combo.",
+   "card": "g2",
+   "hot": [
+    "punch",
+    "combo"
+   ]
+  },
+  {
+   "text": "Eleven short games for legs, arms, core and balance, and eight are free.",
+   "card": "g3",
+   "hot": [
+    "Eleven",
+    "free"
+   ]
+  },
+  {
+   "text": "No install, no account, and my camera video never leaves my phone.",
+   "card": "g3",
+   "hot": [
+    "install",
+    "account"
+   ]
+  },
+  {
+   "text": "Go play free on BodyArcade dot com and duel a friend with one link.",
+   "hot": [
+    "free",
+    "duel"
+   ]
+  }
+ ],
+ "end": {
+  "seconds": 2.6
+ },
+ "claims": {
+  "browser, camera, nothing to install": "bodyarcade.com: Open BodyArcade in the browser of a phone, laptop or TV and allow the camera. Nothing to install.",
+  "body is the controller": "bodyarcade.com: Your body is the controller.",
+  "lines on the body": "bodyarcade.com: Our pose tracking draws a line over the body, and the game scores the moves.",
+  "jump, punch, combos": "bodyarcade.com: Squat, jump, punch and lean ... Every clean move counts. Chain them into combos",
+  "11 games, 8 free": "bodyarcade.com: 11 games. 8 free. / 11 short games for legs, arms, core and balance.",
+  "no account, video stays on device": "bodyarcade.com: No account needed. Camera video stays on your device.",
+  "duel link": "bodyarcade.com: Duel a friend. Send a link and play the same game at the same time."
+ },
+ "source": {
+  "store": "https://bodyarcade.com/",
+  "writer": "hand, Muse structure (marketing/ugc/_work/refs)"
+ }
+}

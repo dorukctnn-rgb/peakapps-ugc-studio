@@ -70,6 +70,12 @@ jobs:
         env:
           VOICE_ENGINE: ${{ inputs.voice_engine }}
         run: |
+          id="${{ steps.script.outputs.id }}"
+          gh release download "voice-$id" -D "voice-out/$id" --clobber >/dev/null 2>&1 || true
+          if [ -f "voice-out/$id/voice.json" ] && python -c "import json,sys;r=json.load(open(sys.argv[1]));s=json.load(open(sys.argv[2]));sys.exit(0 if r.get('engine')==sys.argv[3] and r.get('texts')==[l['text'] for l in s['lines']] else 1)" "voice-out/$id/voice.json" "${{ steps.script.outputs.spec }}" "$VOICE_ENGINE"; then
+            echo "voice-$id already made for this script with $VOICE_ENGINE: kept"; exit 0
+          fi
+          rm -rf "voice-out/$id"
           python -m venv /tmp/vox
           /tmp/vox/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           if [ "$VOICE_ENGINE" = "chatterbox" ]; then
@@ -78,7 +84,6 @@ jobs:
             /tmp/vox/bin/pip install -q qwen-tts faster-whisper soundfile
           fi
           /tmp/vox/bin/python tools/presenter_voice.py "${{ steps.script.outputs.spec }}"
-          id="${{ steps.script.outputs.id }}"
           gh release delete "voice-$id" -y --cleanup-tag >/dev/null 2>&1 || true
           gh release create "voice-$id" voice-out/$id/* --title "voice-$id" --notes "voice of $id (checked: pitch, pace, words)"
       - name: talking clips on a GPU

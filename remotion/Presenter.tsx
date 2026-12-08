@@ -30,6 +30,7 @@ const SPLIT = 1000;                     // height of her part of the frame
 const LIFT = 300;                       // the clip moved up so her face (hair ~380 to chin ~1200 in the clip) fits the top part
 const PHONE_TOP = 1165;
 const PHONE_H = 730;
+const WORD_BAND = 95;                  // a wide clip starts below the words at the seam
 
 const Screen: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
   const frame = useCurrentFrame();
@@ -38,22 +39,33 @@ const Screen: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
   const s = spring({frame, fps, config: {damping: 15, stiffness: 170}});
   const a = interpolate(frame, [0, 5, dur - 5, dur], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const w = Math.round(PHONE_H / (seg.aspect ?? 2.17));
+  const from = Math.round((seg.startFrom ?? 0) * fps);
+  // a wide clip (a person playing next to the real game) fills the bottom part; a phone screen stands in a phone frame
+  const wide = (seg.aspect ?? 2.17) < 1.3;
   return (
     <AbsoluteFill style={{opacity: a}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: SPLIT, bottom: 0, overflow: 'hidden', background: '#0b0b0b'}}>
-        <OffthreadVideo src={staticFile(seg.src)} muted style={{position: 'absolute', inset: -60, width: 'calc(100% + 120px)', height: 'calc(100% + 120px)', objectFit: 'cover', filter: 'blur(38px) brightness(0.45) saturate(1.2)'}} />
+        {wide ? null : (
+          <OffthreadVideo src={staticFile(seg.src)} startFrom={from} muted style={{position: 'absolute', inset: -60, width: 'calc(100% + 120px)', height: 'calc(100% + 120px)', objectFit: 'cover', filter: 'blur(38px) brightness(0.45) saturate(1.2)'}} />
+        )}
       </div>
+      {wide ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: SPLIT + WORD_BAND, bottom: 0, overflow: 'hidden', transform: `translateY(${(1 - s) * 300}px)`}}>
+          <OffthreadVideo src={staticFile(seg.src)} startFrom={from} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+      ) : (
+        <div
+          style={{
+            position: 'absolute', top: PHONE_TOP, left: (1080 - w) / 2, width: w, height: PHONE_H,
+            transform: `translateY(${(1 - s) * 420}px) scale(${0.9 + 0.1 * s})`,
+            borderRadius: 38, overflow: 'hidden', border: '6px solid #111',
+            boxShadow: `0 0 0 3px ${accent}, 0 30px 70px rgba(0,0,0,0.7)`, background: '#000',
+          }}
+        >
+          <OffthreadVideo src={staticFile(seg.src)} startFrom={from} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+      )}
       <div style={{position: 'absolute', left: 0, right: 0, top: SPLIT - 3, height: 6, background: accent}} />
-      <div
-        style={{
-          position: 'absolute', top: PHONE_TOP, left: (1080 - w) / 2, width: w, height: PHONE_H,
-          transform: `translateY(${(1 - s) * 420}px) scale(${0.9 + 0.1 * s})`,
-          borderRadius: 38, overflow: 'hidden', border: '6px solid #111',
-          boxShadow: `0 0 0 3px ${accent}, 0 30px 70px rgba(0,0,0,0.7)`, background: '#000',
-        }}
-      >
-        <OffthreadVideo src={staticFile(seg.src)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </div>
     </AbsoluteFill>
   );
 };
