@@ -88,7 +88,14 @@ jobs:
           gh release create "voice-$id" voice-out/$id/* --title "voice-$id" --notes "voice of $id (checked: pitch, pace, words)"
       - name: talking clips on a GPU
         if: inputs.backend != 'voice'
-        run: python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
+        run: |
+          python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
+          id="${{ steps.script.outputs.id }}"
+          # clips made on Kaggle or Modal are kept as a release too, so a failed render never costs the GPU work again
+          if [ "$BACKEND" = "kaggle" ] || [ "$BACKEND" = "modal" ]; then
+            gh release delete "clips-$id" -y --cleanup-tag >/dev/null 2>&1 || true
+            gh release create "clips-$id" kaggle-out/$id/clip_*.mp4 kaggle-out/$id/report.json $(ls kaggle-out/$id/persona.jpg 2>/dev/null) --title "clips $id" --notes "talking clips ($BACKEND)"
+          fi
       - name: keep the script and the presenter's face
         if: always()
         run: |
