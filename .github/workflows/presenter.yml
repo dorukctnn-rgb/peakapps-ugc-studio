@@ -12,8 +12,8 @@ on:
         description: number of the video for this app (picks the hook)
         default: '1'
       backend:
-        description: 'modal (GPU on demand) or kaggle (free, can queue)'
-        default: modal
+        description: 'colab (queue for the Colab notebook), release (clips already uploaded), kaggle, modal'
+        default: colab
       spec:
         description: 'an existing spec to (re)make instead of writing a new script, e.g. specs-presenter/glidecue/glidecue-p-01.json'
         default: ''
@@ -61,17 +61,20 @@ jobs:
         run: |
           git config user.name "ugc-studio"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for d in specs-presenter presenter/faces; do if [ -e "$d" ]; then git add "$d"; fi; done
+          for d in specs-presenter presenter/faces queue; do if [ -e "$d" ]; then git add "$d"; fi; done
           if ! git diff --cached --quiet; then git commit -qm "presenter: ${{ steps.script.outputs.id }}"; git pull -q --rebase && git push -q; fi
-      - uses: actions/setup-node@v4
+      - if: inputs.backend != 'colab'
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: tools (render)
+        if: inputs.backend != 'colab'
         run: |
           npm install --no-audit --no-fund
           npx -y playwright@1.64.1 install-deps chromium
           npx remotion browser ensure
       - name: words, cards, render
+        if: inputs.backend != 'colab'
         run: |
           id="${{ steps.script.outputs.id }}"
           python tools/presenter_build.py "${{ steps.script.outputs.spec }}"

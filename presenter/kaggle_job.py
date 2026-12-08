@@ -6,9 +6,10 @@
 # The JOB placeholder below is replaced by tools/presenter_push.py with the script of the video.
 import json, os, subprocess, sys, time, glob, shutil, traceback, urllib.request
 
-JOB = json.loads(r'''__JOB_JSON__''')
-W = "/kaggle/working"
-T = "/kaggle/tmp" if os.path.isdir("/kaggle/tmp") else "/tmp"
+_RAW = r'''__JOB_JSON__'''
+JOB = json.load(open(os.environ["JOB_FILE"], encoding="utf-8")) if _RAW.startswith("__JOB") else json.loads(_RAW)
+W = os.environ.get("WORK_DIR", "/kaggle/working")          # Kaggle by default; Colab sets WORK_DIR and JOB_FILE
+T = os.environ.get("TMP_DIR", "/kaggle/tmp" if os.path.isdir("/kaggle/tmp") else "/tmp")
 REPORT = {"job": JOB["id"], "steps": [], "lines": []}
 t0 = time.time()
 
@@ -76,7 +77,7 @@ for i, line in enumerate(job["lines"]):
     if v.get("ref"):
         kw["audio_prompt_path"] = v["ref"]
     wav = m.generate(line["text"], **kw)
-    torchaudio.save(f"/kaggle/working/line_{i:02d}.wav", wav, m.sr)
+    torchaudio.save(f"{sys.argv[2]}/line_{i:02d}.wav", wav, m.sr)
     print("voice", i, wav.shape[-1] / m.sr, flush=True)
 ''')
     json.dump(JOB, open(f"{T}/job.json", "w"))
@@ -84,7 +85,7 @@ for i, line in enumerate(job["lines"]):
         urllib.request.urlretrieve(JOB["voice"]["ref_url"], f"{T}/ref.wav")
         JOB["voice"]["ref"] = f"{T}/ref.wav"
         json.dump(JOB, open(f"{T}/job.json", "w"))
-    sh([f"{cb}/bin/python", tts, f"{T}/job.json"])
+    sh([f"{cb}/bin/python", tts, f"{T}/job.json", W])
     log("voices done")
 
     # ---- 3. the talking clips --------------------------------------------------------------------------------------

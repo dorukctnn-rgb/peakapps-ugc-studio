@@ -46,7 +46,25 @@ def main(path: str) -> None:
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET", "KAGGLE_USERNAME", "KAGGLE_KEY"):
         if k in os.environ:                                   # a secret saved from PowerShell can start with a BOM
             os.environ[k] = os.environ[k].strip().lstrip("﻿")
-    if os.environ.get("BACKEND", "modal") == "modal":       # Modal: GPUs on demand, no queue
+    backend = os.environ.get("BACKEND", "modal")
+    if backend == "colab":                                  # queue the job for the Colab notebook (presenter/colab.ipynb)
+        os.makedirs(os.path.join(ROOT, "queue"), exist_ok=True)
+        job.update(app=spec["app"], spec=os.path.relpath(path, ROOT).replace(os.sep, "/"))
+        json.dump(job, open(os.path.join(ROOT, "queue", spec["id"] + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        print("QUEUED for Colab:", spec["id"])
+        return
+    if backend == "release":                                # the clips were made elsewhere (Colab) and uploaded as a release
+        out = os.path.join(ROOT, "kaggle-out", spec["id"])
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        subprocess.run(["gh", "release", "download", "clips-" + spec["id"], "-D", out, "--clobber"], check=True)
+        report = json.load(open(os.path.join(out, "report.json")))
+        if not report.get("ok"):
+            sys.exit("the clips release says the job did not finish well")
+        keep_face(out, saved)
+        print("CLIPS", sorted(f for f in os.listdir(out) if f.startswith("clip_")))
+        return
+    if backend == "modal":                                  # Modal: GPUs on demand, no queue (needs a card on the account)
         out = os.path.join(ROOT, "kaggle-out", spec["id"])
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
