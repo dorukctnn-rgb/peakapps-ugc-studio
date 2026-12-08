@@ -12,13 +12,16 @@
  },
  "footage": {
   "g1": {
-   "file": "assets/bodyarcade/GAME1/pair.mp4"
+   "file": "assets/bodyarcade/firework-jacks/pair.mp4",
+   "note": "Firework Jacks on bodyarcade.com, camera = Pexels 5025960 (olia danilevich, Pexels License); skeleton in the game's own style"
   },
   "g2": {
-   "file": "assets/bodyarcade/GAME2/pair.mp4"
+   "file": "assets/bodyarcade/star-catch/pair.mp4",
+   "note": "Star Catch on bodyarcade.com, camera = Pexels 6265090 (Anna Shvets, Pexels License)"
   },
   "g3": {
-   "file": "assets/bodyarcade/GAME3/pair.mp4"
+   "file": "assets/bodyarcade/knee-sprint/pair.mp4",
+   "note": "Knee Sprint on bodyarcade.com, camera = Pexels 8691726 (Yaroslav Shuraev, Pexels License)"
   }
  },
  "lines": [

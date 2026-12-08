@@ -51,7 +51,7 @@ const Screen: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
       </div>
       {wide ? (
         <div style={{position: 'absolute', left: 0, right: 0, top: SPLIT + WORD_BAND, bottom: 0, overflow: 'hidden', transform: `translateY(${(1 - s) * 300}px)`}}>
-          <OffthreadVideo src={staticFile(seg.src)} startFrom={from} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+          <OffthreadVideo src={staticFile(seg.src)} startFrom={from} muted style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%'}} />
         </div>
       ) : (
         <div
