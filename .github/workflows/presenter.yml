@@ -12,8 +12,11 @@ on:
         description: number of the video for this app (picks the hook)
         default: '1'
       backend:
-        description: 'colab (queue for the Colab notebook), release (clips already uploaded), kaggle, modal'
+        description: 'colab (queue for the Colab notebook), release (clips already uploaded), kaggle, modal, voice (only the voice, to listen first)'
         default: colab
+      voice_engine:
+        description: 'qwen (Qwen3-TTS, natural) or chatterbox'
+        default: qwen
       spec:
         description: 'an existing spec to (re)make instead of writing a new script, e.g. specs-presenter/glidecue/glidecue-p-01.json'
         default: ''
@@ -61,18 +64,25 @@ jobs:
           fi
           echo "spec=$spec" >> "$GITHUB_OUTPUT"
           echo "id=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$spec")" >> "$GITHUB_OUTPUT"
-      - name: voice on the CPU (female sample, pace and clarity checked line by line)
+      - name: voice on the CPU (her own voice, pitch, pace and clarity checked line by line)
         if: inputs.backend != 'release'
-        timeout-minutes: 90
+        timeout-minutes: 150
+        env:
+          VOICE_ENGINE: ${{ inputs.voice_engine }}
         run: |
           python -m venv /tmp/vox
           /tmp/vox/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          /tmp/vox/bin/pip install -q chatterbox-tts "setuptools<81" peft kokoro faster-whisper soundfile
+          if [ "$VOICE_ENGINE" = "chatterbox" ]; then
+            /tmp/vox/bin/pip install -q chatterbox-tts "setuptools<81" peft kokoro faster-whisper soundfile
+          else
+            /tmp/vox/bin/pip install -q qwen-tts faster-whisper soundfile
+          fi
           /tmp/vox/bin/python tools/presenter_voice.py "${{ steps.script.outputs.spec }}"
           id="${{ steps.script.outputs.id }}"
           gh release delete "voice-$id" -y --cleanup-tag >/dev/null 2>&1 || true
           gh release create "voice-$id" voice-out/$id/* --title "voice-$id" --notes "voice of $id (checked: pitch, pace, words)"
       - name: talking clips on a GPU
+        if: inputs.backend != 'voice'
         run: python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
       - name: keep the script and the presenter's face
         if: always()
@@ -81,19 +91,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for d in specs-presenter presenter/faces presenter/voices queue; do if [ -e "$d" ]; then git add "$d"; fi; done
           if ! git diff --cached --quiet; then git commit -qm "presenter: ${{ steps.script.outputs.id }}"; git pull -q --rebase && git push -q; fi
-      - if: inputs.backend != 'colab'
+      - if: inputs.backend != 'colab' && inputs.backend != 'voice'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: tools (render)
-        if: inputs.backend != 'colab'
+        if: inputs.backend != 'colab' && inputs.backend != 'voice'
         timeout-minutes: 15
         run: |
           npm install --no-audit --no-fund
           npx -y playwright@1.64.1 install-deps chromium
           npx remotion browser ensure
       - name: words, cards, render
-        if: inputs.backend != 'colab'
+        if: inputs.backend != 'colab' && inputs.backend != 'voice'
         run: |
           id="${{ steps.script.outputs.id }}"
           python tools/presenter_build.py "${{ steps.script.outputs.spec }}"
