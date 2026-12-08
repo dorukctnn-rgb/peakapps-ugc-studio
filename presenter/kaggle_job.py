@@ -189,6 +189,19 @@ print("prompt embeds", {k: tuple(v.shape) for k, v in res.items()}, flush=True)
     assert call_old in lowram, "EchoMimic's pipeline call changed: update the low-RAM patch"
     lowram = lowram.replace(call_old, "            prompt_embeds = _PE['pos'].to(device, weight_dtype),\n            num_frames = video_length_actual,\n"
                                       "            negative_prompt_embeds = _PE['neg'].to(device, weight_dtype),")
+    # the weights go straight to the GPU and every CPU copy is dropped at once (Colab's 12.7 GB of RAM)
+    for old, new in (
+        ("            state_dict = load_file(transformer_path)\n",
+         "            transformer = transformer.to(device)\n            state_dict = load_file(transformer_path, device=str(device))\n"),
+        ("        m, u = transformer.load_state_dict(state_dict, strict=False)\n        print(f\"missing keys: {len(m)}, unexpected keys: {len(u)}\")\n",
+         "        m, u = transformer.load_state_dict(state_dict, strict=False)\n        print(f\"missing keys: {len(m)}, unexpected keys: {len(u)}\")\n"
+         "        del state_dict\n        import gc; gc.collect(); torch.cuda.empty_cache()\n    transformer = transformer.to(device)\n"),
+        ("    ).to(weight_dtype)\n\n    if vae_path", "    ).to(device=device, dtype=weight_dtype)\n\n    if vae_path"),
+        ("    ).to(weight_dtype)\n    clip_image_encoder = clip_image_encoder.eval()",
+         "    ).to(device=device, dtype=weight_dtype)\n    clip_image_encoder = clip_image_encoder.eval()"),
+    ):
+        assert old in lowram, "EchoMimic's loading code changed: " + old[:60]
+        lowram = lowram.replace(old, new, 1)
     open(f"{em}/infer_flash_lowram.py", "w", encoding="utf-8").write(lowram)
     os.environ["PROMPT_EMBEDS"] = pe
     dtype = JOB.get("dtype", "bfloat16")
