@@ -1,8 +1,8 @@
 {
   "id": "glidecue-p-01",
   "app": "glidecue",
-  "title": "Glidecue: Voice Teleprompter Hook",
-  "hook": "a reaction hook",
+  "title": "Glidecue Voice Teleprompter Ad",
+  "hook": "a pain hook like the Muse ad ('I have over 40 save folders on Instagram and I never opened a single one')",
   "brand": {
     "accent": "#FBB43C",
     "bg": "#0B0B0F",
@@ -34,38 +34,59 @@
   },
   "lines": [
     {
-      "text": "Wait, it does what with your script?",
+      "text": "I have over forty drafts on my phone and I never finished a single video.",
       "card": null,
       "hot": [
-        "does what"
+        "forty drafts"
       ]
     },
     {
-      "text": "Look, it hides words as you rehearse.",
+      "text": "So, I use the new Glidecue app to actually fix my workflow today.",
       "card": "s1",
       "hot": [
-        "hides words"
+        "Glidecue app"
       ]
     },
     {
-      "text": "And the text follows your voice.",
+      "text": "You get a script floating right over the front camera lens.",
       "card": "s3",
       "hot": [
-        "follows your voice"
+        "front camera"
       ]
     },
     {
-      "text": "Check your pace and filler words.",
+      "text": "I speak my lines, and the text moves as I talk.",
+      "card": "s3",
+      "hot": [
+        "moves as I talk"
+      ]
+    },
+    {
+      "text": "Then memorize mode hides my script with every single rehearsal.",
+      "card": "s4",
+      "hot": [
+        "memorize mode"
+      ]
+    },
+    {
+      "text": "Now every take shows my pace, pauses, and filler words.",
       "card": "s5",
       "hot": [
-        "filler words"
+        "pace, pauses"
       ]
     },
     {
-      "text": "Search Glidecue: Voice Teleprompter on the App Store.",
+      "text": "There is no account and no watermark. Glidecue just handles it completely.",
       "card": "s6",
       "hot": [
-        "Glidecue: Voice Teleprompter"
+        "no account"
+      ]
+    },
+    {
+      "text": "Download Glidecue on the App Store to start your very first rehearsal.",
+      "card": "s6",
+      "hot": [
+        "Download Glidecue"
       ]
     }
   ],
@@ -73,9 +94,11 @@
     "seconds": 2.6
   },
   "claims": {
-    "hides words": "Glidecue’s memorize mode hides a little more of your script with every rehearsal",
-    "follows your voice": "Voice follow is on from the first take, and the text moves as you speak",
-    "filler words": "the filler words it heard"
+    "camera position": "Your script floats over the front camera, right next to the lens, so your eyes stay where the viewer is.",
+    "voice tracking": "Voice follow is on from the first take, and the text moves as you speak",
+    "memorization": "Glidecue’s memorize mode hides a little more of your script with every rehearsal, and each hidden word comes back the moment you say it.",
+    "take report": "After every take you get an honest delivery report: your pace in words per minute and how it moved through the take, every pause over 1.2 seconds, the filler words it heard",
+    "account and watermark": "There is no account, no ads and no watermark."
   },
   "source": {
     "store": "https://apps.apple.com/us/app/glidecue-voice-teleprompter/id6841440617",

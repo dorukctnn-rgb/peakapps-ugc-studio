@@ -2,33 +2,53 @@
  "id": "glidecue-p-01",
  "lines": [
   {
-   "text": "Wait, it does what with your script?"
+   "text": "I have over forty drafts on my phone and I never finished a single video."
   },
   {
-   "text": "Look, it hides words as you rehearse."
+   "text": "So, I use the new Glidecue app to actually fix my workflow today."
   },
   {
-   "text": "And the text follows your voice."
+   "text": "You get a script floating right over the front camera lens."
   },
   {
-   "text": "Check your pace and filler words."
+   "text": "I speak my lines, and the text moves as I talk."
   },
   {
-   "text": "Search Glidecue: Voice Teleprompter on the App Store."
+   "text": "Then memorize mode hides my script with every single rehearsal."
+  },
+  {
+   "text": "Now every take shows my pace, pauses, and filler words."
+  },
+  {
+   "text": "There is no account and no watermark. Glidecue just handles it completely."
+  },
+  {
+   "text": "Download Glidecue on the App Store to start your very first rehearsal."
   }
  ],
  "persona": {
-  "url": "",
+  "url": "https://raw.githubusercontent.com/dorukctnn-rgb/peakapps-ugc-studio/main/presenter/faces/maya.jpg",
   "prompt": "RAW photo, candid smartphone front camera video frame of a friendly 25 year old American woman content creator, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, cozy bright apartment living room background softly blurred, soft window light, natural skin texture, light freckles, casual oversized cream sweater, long wavy brown hair, vertical framing",
   "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
   "seed": 20261208
  },
  "voice": {
-  "exaggeration": 0.75,
+  "exaggeration": 0.7,
   "cfg_weight": 0.35,
-  "seed": 11
+  "seed": 11,
+  "kokoro": "af_heart"
  },
- "prompt": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements.",
+ "prompt": "A young woman talks fast and energetically to the camera like an excited creator, expressive hand gestures, big smile, lively eyebrows, natural blinking, head movements.",
+ "wavs": [
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_00.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_01.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_02.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_03.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_04.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_05.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_06.wav",
+  "https://github.com/dorukctnn-rgb/peakapps-ugc-studio/releases/download/voice-glidecue-p-01/line_07.wav"
+ ],
  "app": "glidecue",
  "spec": "specs-presenter/glidecue/glidecue-p-01.json"
 }
