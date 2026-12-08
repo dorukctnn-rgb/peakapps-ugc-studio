@@ -17,7 +17,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: presenter
+  group: presenter-${{ inputs.app }}
   cancel-in-progress: false
 jobs:
   make:

@@ -41,7 +41,7 @@ def main(path: str) -> None:
     os.makedirs(kdir)
     code = open(os.path.join(ROOT, "presenter", "kaggle_job.py"), encoding="utf-8").read()
     open(os.path.join(kdir, "job.py"), "w", encoding="utf-8").write(code.replace("__JOB_JSON__", json.dumps(job, ensure_ascii=False)))
-    slug = "ugc-presenter"
+    slug = f"ugc-presenter-{spec['app']}"          # one kernel per app, so apps can run side by side
     meta = {"id": f"{user}/{slug}", "title": slug, "code_file": "job.py", "language": "python", "kernel_type": "script",
             "is_private": "true", "enable_gpu": "true", "enable_tpu": "false", "enable_internet": "true",
             "machine_shape": os.environ.get("KAGGLE_MACHINE", "NvidiaTeslaT4"),
