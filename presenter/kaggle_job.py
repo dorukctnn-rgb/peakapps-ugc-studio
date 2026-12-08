@@ -121,19 +121,30 @@ for i, line in enumerate(job["lines"]):
                "--teacache_threshold", "0.1", "--num_skip_start_steps", "5", "--weight_dtype", dtype,
                "--sample_size", "832", "480", "--fps", "25", "--shift", "5.0", "--GPU_memory_mode", JOB.get("memory_mode", "model_cpu_offload")]
         ts = time.time()
-        r = subprocess.run(cmd, cwd=em)
+
+        def run_em():
+            rr = subprocess.run(cmd, cwd=em, capture_output=True, text=True)
+            open(f"{W}/echomimic_{i:02d}.log", "a").write((rr.stdout or "")[-20000:] + "
+--- stderr ---
+" + (rr.stderr or "")[-20000:])
+            if rr.returncode != 0:
+                print((rr.stderr or rr.stdout or "")[-3000:], flush=True)
+            return rr
+
+        r = run_em()
         if r.returncode != 0:      # most likely out of GPU memory: move layers to the GPU one by one instead
             log(f"line {i}: retry with sequential_cpu_offload")
             cmd[cmd.index("--GPU_memory_mode") + 1] = "sequential_cpu_offload"
             JOB["memory_mode"] = "sequential_cpu_offload"
-            r = subprocess.run(cmd, cwd=em)
+            r = run_em()
         if r.returncode != 0 and dtype == "bfloat16":
             log(f"line {i}: bfloat16 failed, retry float16")
             dtype = "float16"
             cmd[cmd.index("--weight_dtype") + 1] = dtype
-            r = subprocess.run(cmd, cwd=em)
+            r = run_em()
         if r.returncode != 0:
-            raise RuntimeError(f"EchoMimic failed on line {i}")
+            raise RuntimeError(f"EchoMimic failed on line {i}:
+" + (r.stderr or r.stdout or "")[-3000:])
         mp4 = glob.glob(f"{out}/*_output.mp4")[0]
         shutil.copy(mp4, f"{W}/clip_{i:02d}.mp4")
         REPORT["lines"].append({"i": i, "seconds": round(time.time() - ts, 1), "dtype": dtype})
