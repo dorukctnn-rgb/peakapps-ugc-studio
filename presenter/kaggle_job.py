@@ -25,6 +25,8 @@ def sh(cmd, **kw):
 
 
 try:
+    if shutil.which("nvidia-smi") is None:
+        raise RuntimeError("no GPU attached to this session (only the free T4 shape gives one)")
     sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
     os.makedirs(W, exist_ok=True)
 
