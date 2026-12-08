@@ -124,9 +124,7 @@ for i, line in enumerate(job["lines"]):
 
         def run_em():
             rr = subprocess.run(cmd, cwd=em, capture_output=True, text=True)
-            open(f"{W}/echomimic_{i:02d}.log", "a").write((rr.stdout or "")[-20000:] + "
---- stderr ---
-" + (rr.stderr or "")[-20000:])
+            open(f"{W}/echomimic_{i:02d}.log", "a").write((rr.stdout or "")[-20000:] + "\n--- stderr ---\n" + (rr.stderr or "")[-20000:])
             if rr.returncode != 0:
                 print((rr.stderr or rr.stdout or "")[-3000:], flush=True)
             return rr
@@ -143,8 +141,7 @@ for i, line in enumerate(job["lines"]):
             cmd[cmd.index("--weight_dtype") + 1] = dtype
             r = run_em()
         if r.returncode != 0:
-            raise RuntimeError(f"EchoMimic failed on line {i}:
-" + (r.stderr or r.stdout or "")[-3000:])
+            raise RuntimeError(f"EchoMimic failed on line {i}:\n" + (r.stderr or r.stdout or "")[-3000:])
         mp4 = glob.glob(f"{out}/*_output.mp4")[0]
         shutil.copy(mp4, f"{W}/clip_{i:02d}.mp4")
         REPORT["lines"].append({"i": i, "seconds": round(time.time() - ts, 1), "dtype": dtype})
