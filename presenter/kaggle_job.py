@@ -56,10 +56,14 @@ try:
     sh([sys.executable, "-m", "pip", "install", "-q", "uv"])
     UV = f"{sys.executable} -m uv"
     cb = f"{T}/cbenv"
-    sh(f"{UV} venv -q -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts")
+    sh(f"{UV} venv -q -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts 'setuptools<81' peft")
     tts = f"{T}/tts.py"
     open(tts, "w").write(r'''
 import json, sys, torch, torchaudio
+import perth
+if perth.PerthImplicitWatermarker is None:        # its optional import failed: keep running with the plain marker
+    print("perth implicit watermarker unavailable, using DummyWatermarker", flush=True)
+    perth.PerthImplicitWatermarker = perth.DummyWatermarker
 from chatterbox.tts import ChatterboxTTS
 job = json.load(open(sys.argv[1]))
 m = ChatterboxTTS.from_pretrained(device="cuda")
