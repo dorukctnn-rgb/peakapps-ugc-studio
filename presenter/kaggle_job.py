@@ -38,20 +38,26 @@ try:
         urllib.request.urlretrieve(persona["url"], pimg)
         log("persona downloaded")
     else:
+        # in its own process, so its memory is gone before the video model loads (Colab has 12.7 GB of RAM)
         sh([sys.executable, "-m", "pip", "install", "-q", "diffusers>=0.30.1", "accelerate"])
-        import torch
-        from diffusers import StableDiffusionXLPipeline
-        pipe = StableDiffusionXLPipeline.from_pretrained("SG161222/RealVisXL_V5.0", torch_dtype=torch.float16, variant="fp16").to("cuda")
-        g = torch.Generator("cuda").manual_seed(int(persona.get("seed", 7)))
-        img = pipe(prompt=persona["prompt"], negative_prompt=persona.get("negative", ""), width=832, height=1216,
-                   num_inference_steps=30, guidance_scale=5.0, generator=g).images[0]
-        # EchoMimic works at 480x832 (portrait): crop the SDXL frame to that shape around the upper body
-        w, h = img.size
-        th = int(w * 832 / 480)
-        top = max(0, min(h - th, int(h * 0.04)))
-        img.crop((0, top, w, top + th)).resize((480, 832)).save(pimg, quality=95)
-        del pipe
-        torch.cuda.empty_cache()
+        face_py = f"{T}/face.py"
+        os.makedirs(T, exist_ok=True)
+        open(face_py, "w").write(r'''
+import json, sys, torch
+from diffusers import StableDiffusionXLPipeline
+p = json.load(open(sys.argv[1]))
+pipe = StableDiffusionXLPipeline.from_pretrained("SG161222/RealVisXL_V5.0", torch_dtype=torch.float16, variant="fp16").to("cuda")
+g = torch.Generator("cuda").manual_seed(int(p.get("seed", 7)))
+img = pipe(prompt=p["prompt"], negative_prompt=p.get("negative", ""), width=832, height=1216,
+           num_inference_steps=30, guidance_scale=5.0, generator=g).images[0]
+# EchoMimic works at 480x832 (portrait): crop the SDXL frame to that shape around the upper body
+w, h = img.size
+th = int(w * 832 / 480)
+top = max(0, min(h - th, int(h * 0.04)))
+img.crop((0, top, w, top + th)).resize((480, 832)).save(sys.argv[2], quality=95)
+''')
+        json.dump(persona, open(f"{T}/persona.json", "w"))
+        sh([sys.executable, face_py, f"{T}/persona.json", pimg])
         log("persona generated")
 
     # ---- 2. the voice, line by line --------------------------------------------------------------------------------
@@ -108,12 +114,79 @@ for i, line in enumerate(job["lines"]):
     log(f"weights: transformer {tr[:1]} wav2vec {w2v[:1]}")
     if not w2v:
         w2v = [snapshot_download("TencentGameMate/chinese-wav2vec2-base", local_dir=f"{mdir}/chinese-wav2vec2-base")]
+    # The text encoder (umT5-XXL, about 11 GB) is needed only for the motion prompt, the same for every line: encode it
+    # once in its own process, then run EchoMimic without it (fits Colab's 12.7 GB RAM and a 15 GB T4).
+    motion = JOB.get("prompt", "A young woman talks excitedly to the camera, natural hand gestures, smiling.")
+    pe = f"{T}/prompt_embeds.pt"
+    enc_py = f"{T}/encode_prompt.py"
+    open(enc_py, "w").write(r'''
+import os, sys, torch
+from omegaconf import OmegaConf
+from transformers import AutoTokenizer
+sys.path.insert(0, os.getcwd())
+from src.wan_text_encoder import WanT5EncoderModel
+model_name, prompt, out = sys.argv[1], sys.argv[2], sys.argv[3]
+cfg = OmegaConf.load("config/config.yaml")
+kw = cfg["text_encoder_kwargs"]
+tok = AutoTokenizer.from_pretrained(os.path.join(model_name, kw.get("tokenizer_subpath", "tokenizer")))
+neg = ("Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. Bad fingers. Unclear and blurry hands. "
+       "Fast movements, flickering, distorted face, deformed mouth, static, still image.")
+def encode(device, dtype):
+    te = WanT5EncoderModel.from_pretrained(os.path.join(model_name, kw.get("text_encoder_subpath", "text_encoder")),
+                                           additional_kwargs=OmegaConf.to_container(kw), low_cpu_mem_usage=True, torch_dtype=dtype).eval().to(device)
+    res = {}
+    for key, text in (("pos", prompt), ("neg", neg)):
+        t = tok([text], padding="max_length", max_length=512, truncation=True, add_special_tokens=True, return_attention_mask=True, return_tensors="pt")
+        with torch.no_grad():
+            e = te(t.input_ids.to(device), attention_mask=t.attention_mask.to(device))[0].float().cpu()
+        n = int(t.attention_mask.gt(0).sum())
+        z = torch.zeros_like(e); z[:, :n] = e[:, :n]          # what the pipeline does: keep the real tokens, zeros after
+        res[key] = z
+    return res
+try:
+    res = encode("cuda", torch.bfloat16)
+    if any(not torch.isfinite(v).all() for v in res.values()):
+        raise RuntimeError("non-finite embeddings on the GPU")
+except Exception as e:
+    print("GPU encode failed, CPU instead:", e, flush=True)
+    torch.cuda.empty_cache()
+    res = encode("cpu", torch.bfloat16)
+torch.save(res, out)
+print("prompt embeds", {k: tuple(v.shape) for k, v in res.items()}, flush=True)
+''')
+    if not os.path.exists(pe):
+        sh([f"{ev}/bin/python", enc_py, wan, motion, pe], cwd=em)
+    log("motion prompt encoded")
+    # EchoMimic's script without the text encoder: a stand-in that only reports a dtype, and the embeddings passed in
+    src_py = open(f"{em}/infer_flash.py", encoding="utf-8").read()
+    load_te = src_py[src_py.index("    text_encoder = WanT5EncoderModel.from_pretrained("):]
+    load_te = load_te[:load_te.index("    )\n") + len("    )\n")]
+    lowram = src_py.replace(load_te, '''    class _NoT5(torch.nn.Module):
+        def __init__(self, dt):
+            super().__init__()
+            self.register_buffer("_d", torch.zeros(1, dtype=dt))
+        @property
+        def dtype(self):
+            return self._d.dtype
+        def forward(self, *a, **k):
+            raise RuntimeError("text encoder not loaded: pass prompt embeddings")
+    text_encoder = _NoT5(weight_dtype)
+    _PE = torch.load(os.environ["PROMPT_EMBEDS"])
+''')
+    call_old = "            prompt, \n            num_frames = video_length_actual,\n            negative_prompt = negative_prompt,"
+    if call_old not in lowram:
+        call_old = "            prompt,\n            num_frames = video_length_actual,\n            negative_prompt = negative_prompt,"
+    assert call_old in lowram, "EchoMimic's pipeline call changed: update the low-RAM patch"
+    lowram = lowram.replace(call_old, "            prompt_embeds = _PE['pos'].to(device, weight_dtype),\n            num_frames = video_length_actual,\n"
+                                      "            negative_prompt_embeds = _PE['neg'].to(device, weight_dtype),")
+    open(f"{em}/infer_flash_lowram.py", "w", encoding="utf-8").write(lowram)
+    os.environ["PROMPT_EMBEDS"] = pe
     dtype = JOB.get("dtype", "bfloat16")
     for i, line in enumerate(JOB["lines"]):
         out = f"{T}/clip_{i:02d}"
         os.makedirs(out, exist_ok=True)
-        cmd = [f"{ev}/bin/python", "infer_flash.py", "--image_path", pimg, "--audio_path", f"{W}/line_{i:02d}.wav",
-               "--prompt", JOB.get("prompt", "A young woman talks excitedly to the camera, natural hand gestures, smiling."),
+        cmd = [f"{ev}/bin/python", "infer_flash_lowram.py", "--image_path", pimg, "--audio_path", f"{W}/line_{i:02d}.wav",
+               "--prompt", motion,
                "--num_inference_steps", "8", "--config_path", "config/config.yaml", "--model_name", wan,
                "--transformer_path", tr[0], "--save_path", out, "--wav2vec_model_dir", w2v[0].rstrip("/"),
                "--sampler_name", "Flow_Unipc", "--video_length", "161", "--guidance_scale", "6.0",
