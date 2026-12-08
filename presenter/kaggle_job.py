@@ -132,8 +132,16 @@ tok = AutoTokenizer.from_pretrained(os.path.join(model_name, kw.get("tokenizer_s
 neg = ("Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. Bad fingers. Unclear and blurry hands. "
        "Fast movements, flickering, distorted face, deformed mouth, static, still image.")
 def encode(device, dtype):
-    te = WanT5EncoderModel.from_pretrained(os.path.join(model_name, kw.get("text_encoder_subpath", "text_encoder")),
-                                           additional_kwargs=OmegaConf.to_container(kw), low_cpu_mem_usage=True, torch_dtype=dtype).eval().to(device)
+    # build on the meta device and memory-map the 11 GB checkpoint, so it streams from disk to the GPU without
+    # ever sitting in RAM (Colab's 12.7 GB is not enough to hold it)
+    import inspect
+    import accelerate
+    ok = set(inspect.signature(WanT5EncoderModel.__init__).parameters) - {"self", "cls"}
+    with accelerate.init_empty_weights():
+        te = WanT5EncoderModel(**{k: v for k, v in OmegaConf.to_container(kw).items() if k in ok})
+    sd = torch.load(os.path.join(model_name, kw.get("text_encoder_subpath", "text_encoder")), map_location="cpu", mmap=True, weights_only=True)
+    te.load_state_dict(sd, assign=True)
+    te = te.to(device=device, dtype=dtype).eval()
     res = {}
     for key, text in (("pos", prompt), ("neg", neg)):
         t = tok([text], padding="max_length", max_length=512, truncation=True, add_special_tokens=True, return_attention_mask=True, return_tensors="pt")
@@ -148,9 +156,11 @@ try:
     if any(not torch.isfinite(v).all() for v in res.values()):
         raise RuntimeError("non-finite embeddings on the GPU")
 except Exception as e:
-    print("GPU encode failed, CPU instead:", e, flush=True)
+    print("bf16 on the GPU failed, fp16 instead:", e, flush=True)
     torch.cuda.empty_cache()
-    res = encode("cpu", torch.bfloat16)
+    res = encode("cuda", torch.float16)
+    if any(not torch.isfinite(v).all() for v in res.values()):
+        raise RuntimeError("non-finite prompt embeddings in fp16 too")
 torch.save(res, out)
 print("prompt embeds", {k: tuple(v.shape) for k, v in res.items()}, flush=True)
 ''')
