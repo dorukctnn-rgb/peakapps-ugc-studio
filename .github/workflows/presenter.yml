@@ -39,9 +39,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: tools (python)
+      - name: ffmpeg (static build; apt mirrors can hang for half an hour)
+        timeout-minutes: 5
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          curl -fsSL --retry 3 -o /tmp/ff.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          mkdir -p /opt/ff && tar -xf /tmp/ff.tar.xz -C /opt/ff --strip-components=1
+          echo /opt/ff/bin >> "$GITHUB_PATH"
+          /opt/ff/bin/ffmpeg -hide_banner -version | head -1
+      - name: tools (python)
+        timeout-minutes: 15
+        run: |
           pip install -q pillow==11.3.0 kaggle six modal faster-whisper soundfile "numpy<2.3"
           python tools/discover.py
       - name: script
@@ -56,8 +63,8 @@ jobs:
           echo "id=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$spec")" >> "$GITHUB_OUTPUT"
       - name: voice on the CPU (female sample, pace and clarity checked line by line)
         if: inputs.backend != 'release'
+        timeout-minutes: 90
         run: |
-          sudo apt-get install -y -q espeak-ng
           python -m venv /tmp/vox
           /tmp/vox/bin/pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
           /tmp/vox/bin/pip install -q chatterbox-tts "setuptools<81" peft kokoro faster-whisper soundfile
