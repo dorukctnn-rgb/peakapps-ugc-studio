@@ -122,7 +122,8 @@ for i, line in enumerate(job["lines"]):
     # The text encoder (umT5-XXL, about 11 GB) is needed only for the motion prompt, the same for every line: encode it
     # once in its own process, then run EchoMimic without it (fits Colab's 12.7 GB RAM and a 15 GB T4).
     motion = JOB.get("prompt", "A young woman talks excitedly to the camera, natural hand gestures, smiling.")
-    pe = f"{T}/prompt_embeds.pt"
+    import hashlib
+    pe = f"{T}/prompt_embeds_{hashlib.md5(motion.encode()).hexdigest()[:10]}.pt"     # cached per motion prompt
     enc_py = f"{T}/encode_prompt.py"
     open(enc_py, "w").write(r'''
 import os, sys, torch
