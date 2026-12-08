@@ -52,8 +52,11 @@ try:
         log("persona generated")
 
     # ---- 2. the voice, line by line --------------------------------------------------------------------------------
+    # Kaggle's own Python is 3.13; Chatterbox and EchoMimic want 3.11: each gets its own uv environment
+    sh([sys.executable, "-m", "pip", "install", "-q", "uv"])
+    UV = f"{sys.executable} -m uv"
     cb = f"{T}/cbenv"
-    sh(f"python -m venv {cb} && {cb}/bin/pip install -q --upgrade pip && {cb}/bin/pip install -q chatterbox-tts")
+    sh(f"{UV} venv -q -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts")
     tts = f"{T}/tts.py"
     open(tts, "w").write(r'''
 import json, sys, torch, torchaudio
@@ -82,9 +85,12 @@ for i, line in enumerate(job["lines"]):
     em = f"{T}/echomimic_v3"
     if not os.path.isdir(em):
         sh(f"git clone -q --depth 1 https://github.com/antgroup/echomimic_v3 {em}")
-    sh([sys.executable, "-m", "pip", "install", "-q", "moviepy==2.2.1", "decord", "pyloudnorm", "omegaconf", "einops", "ftfy",
-        "func_timeout", "torchdiffeq", "torchsde", "tomesd", "librosa", "imageio[ffmpeg]", "diffusers>=0.30.1", "huggingface_hub"])
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "retina-face==0.0.17", "gdown"])
+    ev = f"{T}/emenv"
+    sh(f"{UV} venv -q -p 3.11 {ev} && {UV} pip install -q -p {ev}/bin/python torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 "
+       f"--index-url https://download.pytorch.org/whl/cu121")
+    sh(f"{UV} pip install -q -p {ev}/bin/python diffusers==0.31.0 transformers==4.46.3 accelerate einops omegaconf decord librosa "
+       f"moviepy==2.2.1 pyloudnorm ftfy func_timeout torchdiffeq torchsde tomesd sentencepiece 'imageio[ffmpeg]' safetensors timm "
+       f"opencv-python-headless scikit-image huggingface_hub 'numpy<2'")
     from huggingface_hub import snapshot_download
     mdir = f"{T}/models"
     wan = snapshot_download("alibaba-pai/Wan2.1-Fun-V1.1-1.3B-InP", local_dir=f"{mdir}/Wan2.1-Fun-V1.1-1.3B-InP")
@@ -99,7 +105,7 @@ for i, line in enumerate(job["lines"]):
     for i, line in enumerate(JOB["lines"]):
         out = f"{T}/clip_{i:02d}"
         os.makedirs(out, exist_ok=True)
-        cmd = [sys.executable, "infer_flash.py", "--image_path", pimg, "--audio_path", f"{W}/line_{i:02d}.wav",
+        cmd = [f"{ev}/bin/python", "infer_flash.py", "--image_path", pimg, "--audio_path", f"{W}/line_{i:02d}.wav",
                "--prompt", JOB.get("prompt", "A young woman talks excitedly to the camera, natural hand gestures, smiling."),
                "--num_inference_steps", "8", "--config_path", "config/config.yaml", "--model_name", wan,
                "--transformer_path", tr[0], "--save_path", out, "--wav2vec_model_dir", w2v[0].rstrip("/"),
