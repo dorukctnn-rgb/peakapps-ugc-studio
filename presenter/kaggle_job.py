@@ -59,7 +59,7 @@ try:
     sh([sys.executable, "-m", "pip", "install", "-q", "uv"])
     UV = f"{sys.executable} -m uv"
     cb = f"{T}/cbenv"
-    sh(f"{UV} venv -q -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts 'setuptools<81' peft")
+    sh(f"{UV} venv -q --allow-existing -p 3.11 {cb} && {UV} pip install -q -p {cb}/bin/python chatterbox-tts 'setuptools<81' peft")
     tts = f"{T}/tts.py"
     open(tts, "w").write(r'''
 import json, sys, torch, torchaudio
@@ -93,7 +93,7 @@ for i, line in enumerate(job["lines"]):
     if not os.path.isdir(em):
         sh(f"git clone -q --depth 1 https://github.com/antgroup/echomimic_v3 {em}")
     ev = f"{T}/emenv"
-    sh(f"{UV} venv -q -p 3.11 {ev} && {UV} pip install -q -p {ev}/bin/python torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 "
+    sh(f"{UV} venv -q --allow-existing -p 3.11 {ev} && {UV} pip install -q -p {ev}/bin/python torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 "
        f"--index-url https://download.pytorch.org/whl/cu121")
     sh(f"{UV} pip install -q -p {ev}/bin/python diffusers==0.31.0 transformers==4.46.3 accelerate einops omegaconf decord librosa "
        f"moviepy==2.2.1 pyloudnorm ftfy func_timeout torchdiffeq torchsde tomesd sentencepiece 'imageio[ffmpeg]' safetensors timm "
