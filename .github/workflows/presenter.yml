@@ -41,6 +41,7 @@ jobs:
       - name: script
         id: script
         run: |
+          set -o pipefail
           if [ -n "${{ inputs.spec }}" ]; then spec="${{ inputs.spec }}"; else
             python tools/presenter_script.py "${{ inputs.app }}" --n "${{ inputs.n }}" | tee script.log
             spec=$(grep '^SPEC ' script.log | cut -d' ' -f2)

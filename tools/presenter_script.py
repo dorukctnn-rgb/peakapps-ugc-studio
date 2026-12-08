@@ -65,7 +65,7 @@ def gemini(contents: list[dict]) -> dict:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     body = json.dumps({"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
                        "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"}}).encode()
-    req = urllib.request.Request(url, data=body, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"})
+    req = urllib.request.Request(url, data=body, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"].strip().lstrip("﻿"), "Content-Type": "application/json"})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
