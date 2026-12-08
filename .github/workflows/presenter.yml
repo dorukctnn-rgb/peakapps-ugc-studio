@@ -1,0 +1,80 @@
+# Presenter videos, start to finish in the cloud: Gemini writes the script from the App Store text and screenshots,
+# a Kaggle GPU makes the talking-presenter clips (portrait, voice, EchoMimicV3), this runner adds the spoken words,
+# the screenshot cards and the end card (Remotion) and publishes the video as a release.
+name: presenter
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: app slug (apps/<slug>)
+        default: glidecue
+      n:
+        description: number of the video for this app (picks the hook)
+        default: '1'
+      spec:
+        description: 'an existing spec to (re)make instead of writing a new script, e.g. specs-presenter/glidecue/glidecue-p-01.json'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: presenter
+  cancel-in-progress: false
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: tools (python)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q pillow==11.3.0 kaggle faster-whisper soundfile "numpy<2.3"
+          python tools/discover.py
+      - name: script
+        id: script
+        run: |
+          if [ -n "${{ inputs.spec }}" ]; then spec="${{ inputs.spec }}"; else
+            python tools/presenter_script.py "${{ inputs.app }}" --n "${{ inputs.n }}" | tee script.log
+            spec=$(grep '^SPEC ' script.log | cut -d' ' -f2)
+          fi
+          echo "spec=$spec" >> "$GITHUB_OUTPUT"
+          echo "id=$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['id'])" "$spec")" >> "$GITHUB_OUTPUT"
+      - name: talking clips on a Kaggle GPU
+        run: python tools/presenter_push.py "${{ steps.script.outputs.spec }}"
+      - name: keep the script and the presenter's face
+        if: always()
+        run: |
+          git config user.name "ugc-studio"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add specs-presenter presenter/faces 2>/dev/null || true
+          if ! git diff --cached --quiet; then git commit -qm "presenter: ${{ steps.script.outputs.id }}"; git pull -q --rebase && git push -q; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: tools (render)
+        run: |
+          npm install --no-audit --no-fund
+          npx -y playwright@1.64.1 install-deps chromium
+          npx remotion browser ensure
+      - name: words, cards, render
+        run: |
+          id="${{ steps.script.outputs.id }}"
+          python tools/presenter_build.py "${{ steps.script.outputs.spec }}"
+          mkdir -p out
+          npx remotion render remotion/index.ts Presenter "out/$id-raw.mp4" --props="public/build/$id/props.json" --crf 18
+          ffmpeg -loglevel error -y -i "out/$id-raw.mp4" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -movflags +faststart "out/$id.mp4"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate:format=duration -of compact "out/$id.mp4" | tee "out/$id-notes.txt"
+          ffmpeg -hide_banner -i "out/$id.mp4" -af ebur128=peak=true -f null - 2>&1 | grep -E "^\s+(I|Peak):" | tee -a "out/$id-notes.txt"
+          python -c "import json,sys;s=json.load(open(sys.argv[1]));print('\n'.join(l['text'] for l in s['lines']))" "${{ steps.script.outputs.spec }}" >> "out/$id-notes.txt"
+          ffmpeg -loglevel error -y -i "out/$id.mp4" -vf "fps=1,scale=240:-1,tile=6x4" -frames:v 1 "out/$id-sheet.jpg"
+          gh release delete "$id" -y --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$id" "out/$id.mp4" "out/$id-sheet.jpg" "${{ steps.script.outputs.spec }}" --title "$id" --notes-file "out/$id-notes.txt"
+          echo "VIDEO https://github.com/${{ github.repository }}/releases/download/$id/$id.mp4"

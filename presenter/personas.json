@@ -1,0 +1,11 @@
+{
+  "glidecue": {
+    "key": "maya",
+    "url": "",
+    "seed": 20261208,
+    "prompt": "RAW photo, candid smartphone front camera video frame of a friendly 25 year old American woman content creator, excited happy expression, mouth slightly open mid-sentence, looking straight into the camera, upper body visible, both hands raised in front of her chest mid-gesture, cozy bright apartment living room background softly blurred, soft window light, natural skin texture, light freckles, casual oversized cream sweater, long wavy brown hair, vertical framing",
+    "negative": "cartoon, 3d render, illustration, painting, anime, deformed hands, extra fingers, missing fingers, watermark, text, logo, blurry, heavy makeup, nsfw, cleavage, frame, border",
+    "voice": {"exaggeration": 0.75, "cfg_weight": 0.35, "seed": 11},
+    "motion": "A young woman talks excitedly and warmly to the camera, natural expressive hand gestures, smiling, slight head movements."
+  }
+}

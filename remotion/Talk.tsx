@@ -10,9 +10,9 @@ import {Mascot, type Gesture} from './Mascot';
 const {fontFamily: INTER} = loadInter('normal', {weights: ['800', '900'], subsets: ['latin']});
 const {fontFamily: ANTON} = loadAnton('normal', {weights: ['400'], subsets: ['latin']});
 
-type Word = {w: string; t: number; e: number; line: number; hot: boolean};
-type Line = {from: number; to: number; gesture: Gesture; bg?: string | null; card?: string | null; text: string};
-type Seg = {kind: 'bg' | 'card'; name: string; src: string; from: number; to: number; startFrom: number; aspect?: number};
+export type Word = {w: string; t: number; e: number; line: number; hot: boolean};
+export type Line = {from: number; to: number; gesture: Gesture; bg?: string | null; card?: string | null; text: string};
+export type Seg = {kind: 'bg' | 'card'; name: string; src: string; from: number; to: number; startFrom: number; aspect?: number};
 
 export type TalkProps = {
   id: string;
@@ -31,7 +31,7 @@ export type TalkProps = {
 const STROKE = '#050505';
 
 // ---- the words: one block per line, each word pops in at the moment it is spoken ----
-const WordBlock: React.FC<{words: Word[]; line: Line; index: number; accent: string; hasCard: boolean; untilSec: number}> = ({words, line, index, accent, hasCard, untilSec}) => {
+export const WordBlock: React.FC<{words: Word[]; line: Line; index: number; accent: string; hasCard: boolean; untilSec: number; top?: number}> = ({words, line, index, accent, hasCard, untilSec, top: topIn}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = line.from + frame / fps;                      // this Sequence starts at line.from
@@ -58,7 +58,7 @@ const WordBlock: React.FC<{words: Word[]; line: Line; index: number; accent: str
   const out = interpolate(t, [untilSec - 0.12, untilSec], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const tilt = (random(`tilt-${index}`) - 0.5) * 8;
   const side = index % 2 === 0 ? 'flex-start' : 'flex-end';
-  const top = hasCard ? 210 : 330;
+  const top = topIn ?? (hasCard ? 210 : 330);
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top, opacity: out, transform: `rotate(${tilt}deg) scale(${0.96 + 0.04 * out})`, display: 'flex', flexDirection: 'column', alignItems: side, gap: 2}}>
       {rows.map((r, ri) => (
@@ -111,7 +111,7 @@ const Background: React.FC<{seg: Seg}> = ({seg}) => {
   );
 };
 
-const Card: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
+export const Card: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const dur = (seg.to - seg.from) * fps;
@@ -135,7 +135,7 @@ const Card: React.FC<{seg: Seg; accent: string}> = ({seg, accent}) => {
 };
 
 // ---- the last seconds ----
-const EndCard: React.FC<{brand: TalkProps['brand']}> = ({brand}) => {
+export const EndCard: React.FC<{brand: TalkProps['brand']}> = ({brand}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const veil = interpolate(frame, [0, 8], [0, 0.82], {extrapolateRight: 'clamp'});

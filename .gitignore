@@ -5,3 +5,6 @@ out/
 __pycache__/
 apps/*/*.jpg
 apps/*/icon.png
+kaggle-push/
+kaggle-out/
+script.log
