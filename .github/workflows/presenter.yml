@@ -55,7 +55,7 @@ jobs:
         run: |
           git config user.name "ugc-studio"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for d in specs-presenter presenter/faces; do [ -e "$d" ] && git add "$d"; done
+          for d in specs-presenter presenter/faces; do if [ -e "$d" ]; then git add "$d"; fi; done
           if ! git diff --cached --quiet; then git commit -qm "presenter: ${{ steps.script.outputs.id }}"; git pull -q --rebase && git push -q; fi
       - uses: actions/setup-node@v4
         with:
